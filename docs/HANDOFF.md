@@ -44,3 +44,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs hk-gov-rates
 ## 已知限制與下一步
 - 轉正式版（移除 `Beta` 標記）前需補齊全 18 語系 UI 與 5 角色黑盒假人驗貨（Persona QA）。
 - 由「GH 發布員」接手完成 GitHub 建倉、推送、`main` 根目錄 Pages 啟用、線上驗收與投遞 `directory-queue`（標註 `data-region="HK"` 與 `Beta`）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T20:22:36.319Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/hk-gov-rates（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/hk-gov-rates/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs hk-gov-rates --sync --queue` 投遞至 `webApps` 待合批收錄。
