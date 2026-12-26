@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="HK Rates & Gov Rent Calc — offline calculator for Hong Kong RVD progressive domestic Rates (5%/8%/12% tiers), quarterly Rates concessions, and 3% Government Rent.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="HK Rates & Gov Rent Calc">
+  <meta property="og:description" content="Calculate Hong Kong RVD progressive Rates (5%/8%/12%), quarterly concession caps, and 3% Government Rent offline.">
+  <title>HK Rates &amp; Gov Rent Calc</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">HK Rates &amp; Gov Rent Calc</strong>
+          <span class="region-badge" data-text="regionBadge">HK Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Estimated annual total payable</span>
+        <span id="tierPill" class="status-pill" data-tier="tier1">5% Tier (≤$550k)</span>
+      </div>
+      <div class="hero-metric">
+        <output id="annualTotalValue" dir="ltr">HK$0</output>
+        <span id="monthlySub" class="sub-metric num"></span>
+      </div>
+      <div class="hero-foot">
+        <span id="footLeft" class="muted num"></span>
+        <strong id="footRight" class="num" dir="ltr">HK$0</strong>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <div class="field-head">
+          <label for="rv" class="label" data-text="rvLabel">Annual Rateable Value (HK$)</label>
+          <small class="muted" data-text="rvSub">Find on your RVD demand note</small>
+        </div>
+        <div class="stepper">
+          <button id="rvDown" type="button" aria-label="-10000">−10k</button>
+          <input id="rv" type="number" inputmode="numeric" min="0" max="50000000" step="1000" value="180000">
+          <button id="rvUp" type="button" aria-label="+10000">+10k</button>
+        </div>
+        <input id="rvRange" type="range" min="50000" max="1200000" step="5000" value="180000" aria-label="Rateable Value slider">
+        <div class="quick-row" role="group" aria-label="Sample RVs">
+          <span class="quick-label" data-text="rvQuickLabel">Sample RVs:</span>
+          <div class="pill-row">
+            <button type="button" class="pill-sm" data-rv="180000">$180k</button>
+            <button type="button" class="pill-sm" data-rv="360000">$360k</button>
+            <button type="button" class="pill-sm" data-rv="600000">$600k</button>
+            <button type="button" class="pill-sm" data-rv="960000">$960k</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <span class="label" data-text="propTypeLabel">Property type</span>
+          <div class="mode-row" role="group">
+            <button type="button" class="mode-btn" data-prop="domestic" data-text="propDomestic">Domestic (5% / 8% / 12%)</button>
+            <button type="button" class="mode-btn" data-prop="nondomestic" data-text="propNondomestic">Non-domestic (Flat 5%)</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="govRentLabel">Government Rent (Cap. 515)</span>
+          <div class="mode-row" role="group">
+            <button type="button" class="mode-btn" data-rent="on" data-text="govRentOn">3% Applicable</button>
+            <button type="button" class="mode-btn" data-rent="off" data-text="govRentOff">Exempt (0%)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="concessionLabel">Rates concession (Rates only, never Gov Rent)</span>
+        <div class="preset-grid" role="group">
+          <button type="button" class="seg-btn" data-preset="2025-26" data-text="preset2526">25–26 ($500 × 1Q)</button>
+          <button type="button" class="seg-btn" data-preset="2026-27" data-text="preset2627">26–27 ($500 × 2Q)</button>
+          <button type="button" class="seg-btn" data-preset="full-year" data-text="presetFull">Full Year ($500 × 4Q)</button>
+          <button type="button" class="seg-btn" data-preset="none" data-text="presetNone">None ($0)</button>
+        </div>
+        <small id="customPresetNote" class="muted num" hidden></small>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdNetRates">Net Rates / yr</span>
+          <strong id="bdNetRates" class="num accent-text" dir="ltr">HK$0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdGovRent">Gov Rent (3%) / yr</span>
+          <strong id="bdGovRent" class="num" dir="ltr">HK$0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdConcession">Concession saved</span>
+          <strong id="bdConcession" class="num" dir="ltr">HK$0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdSurcharge">Progressive extra</span>
+          <strong id="bdSurcharge" class="num" dir="ltr">HK$0</strong>
+        </div>
+      </div>
+
+      <div class="details-split">
+        <div class="detail-box">
+          <h2 class="section-subhead" data-text="tierHeading">Progressive Rates &amp; Quarterly Demand Breakdown</h2>
+          <ul id="tierList" class="tier-list"></ul>
+        </div>
+        <div class="detail-box">
+          <h3 class="section-subhead" data-text="quarterHead">Quarterly bills (Apr–Mar)</h3>
+          <div id="quarterGrid" class="quarter-grid"></div>
+        </div>
+      </div>
+
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="chartTitle">Annual Payable vs Rateable Value (HK$100k–$1.20M)</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="chartLegendTotal">Current total</span></span>
+          <span class="leg-item"><i class="swatch swatch-gross"></i><span data-text="chartLegendFlat">Legacy 5% ref.</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="curveSvg" viewBox="0 0 640 220" role="img" aria-label="Progressive rates and government rent chart"></svg>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Official Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="customCapHeading">Custom Rates Concession Override</h3>
+      <div class="field">
+        <label for="customCap" class="label" data-text="customCapLabel">Concession cap per quarter (HK$)</label>
+        <div class="stepper">
+          <button id="capDown" type="button" aria-label="-250">−250</button>
+          <input id="customCap" type="number" inputmode="numeric" min="0" max="50000" step="100" value="500">
+          <button id="capUp" type="button" aria-label="+250">+250</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="label" data-text="customQuartersLabel">Concession quarters per year</span>
+        <div class="pill-row">
+          <button type="button" class="pill-sm" data-cq="0">0Q</button>
+          <button type="button" class="pill-sm" data-cq="1">1Q</button>
+          <button type="button" class="pill-sm" data-cq="2">2Q</button>
+          <button type="button" class="pill-sm" data-cq="4">4Q</button>
+        </div>
+      </div>
+      <p class="muted" data-text="customCapNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region (Hong Kong / HK) &amp; Official Basis</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="hk-gov-rates.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=hk-gov-rates&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>

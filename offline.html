@@ -1,0 +1,1833 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="HK Rates & Gov Rent Calc — offline calculator for Hong Kong RVD progressive domestic Rates (5%/8%/12% tiers), quarterly Rates concessions, and 3% Government Rent.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="HK Rates & Gov Rent Calc">
+  <meta property="og:description" content="Calculate Hong Kong RVD progressive Rates (5%/8%/12%), quarterly concession caps, and 3% Government Rent offline.">
+  <title>HK Rates &amp; Gov Rent Calc</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #2f5746;
+  --accent-soft: #e6eee9;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --danger: #a63429;
+  --danger-soft: #faeae8;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "PingFang HK", "Noto Sans TC", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.status-pill[data-tier="tier2"] { background: var(--warn-soft); color: var(--warn) }
+.status-pill[data-tier="tier3"] { background: var(--danger-soft); color: var(--danger) }
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#annualTotalValue {
+  font-size: clamp(2rem, 7vw, 2.85rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.sub-metric {
+  font-size: 0.94rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.92rem;
+  flex-wrap: wrap;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.84rem }
+.accent-text { color: var(--accent) }
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 56px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.quick-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.quick-label {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.pill-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pill-sm {
+  min-width: 54px;
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.pill-sm[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mode-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-btn {
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  min-height: 46px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  line-height: 1.25;
+}
+
+.mode-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.seg-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 6px;
+  min-height: 46px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-align: center;
+  line-height: 1.25;
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bd-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+}
+
+.bd-cell span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.bd-cell strong {
+  font-size: 0.94rem;
+}
+
+.details-split {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 10px;
+}
+
+.detail-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.section-subhead {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.tier-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 0.86rem;
+}
+
+.tier-list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px dashed var(--line);
+}
+
+.tier-list li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.tier-list li.is-dim {
+  opacity: 0.48;
+}
+
+.quarter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.q-cell {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 8px;
+  display: grid;
+  gap: 2px;
+}
+
+.q-cell span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.q-cell strong {
+  font-size: 0.9rem;
+}
+
+.q-cell small {
+  font-size: 0.72rem;
+  color: var(--accent);
+}
+
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-title {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+.legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+}
+.swatch-net { background: var(--accent) }
+.swatch-gross { border-top: 2px dashed #9d998b; height: 0 }
+
+.svg-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+#curveSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+  .two-col { grid-template-columns: 1fr }
+  .preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .breakdown-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .details-split { grid-template-columns: 1fr }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+#share {
+  display: block;
+  width: 100%;
+  margin-top: .75rem;
+  margin-bottom: .75rem;
+  background: var(--soft);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.help-section {
+  padding-bottom: 10px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">HK Rates &amp; Gov Rent Calc</strong>
+          <span class="region-badge" data-text="regionBadge">HK Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Estimated annual total payable</span>
+        <span id="tierPill" class="status-pill" data-tier="tier1">5% Tier (≤$550k)</span>
+      </div>
+      <div class="hero-metric">
+        <output id="annualTotalValue" dir="ltr">HK$0</output>
+        <span id="monthlySub" class="sub-metric num"></span>
+      </div>
+      <div class="hero-foot">
+        <span id="footLeft" class="muted num"></span>
+        <strong id="footRight" class="num" dir="ltr">HK$0</strong>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <div class="field-head">
+          <label for="rv" class="label" data-text="rvLabel">Annual Rateable Value (HK$)</label>
+          <small class="muted" data-text="rvSub">Find on your RVD demand note</small>
+        </div>
+        <div class="stepper">
+          <button id="rvDown" type="button" aria-label="-10000">−10k</button>
+          <input id="rv" type="number" inputmode="numeric" min="0" max="50000000" step="1000" value="180000">
+          <button id="rvUp" type="button" aria-label="+10000">+10k</button>
+        </div>
+        <input id="rvRange" type="range" min="50000" max="1200000" step="5000" value="180000" aria-label="Rateable Value slider">
+        <div class="quick-row" role="group" aria-label="Sample RVs">
+          <span class="quick-label" data-text="rvQuickLabel">Sample RVs:</span>
+          <div class="pill-row">
+            <button type="button" class="pill-sm" data-rv="180000">$180k</button>
+            <button type="button" class="pill-sm" data-rv="360000">$360k</button>
+            <button type="button" class="pill-sm" data-rv="600000">$600k</button>
+            <button type="button" class="pill-sm" data-rv="960000">$960k</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <span class="label" data-text="propTypeLabel">Property type</span>
+          <div class="mode-row" role="group">
+            <button type="button" class="mode-btn" data-prop="domestic" data-text="propDomestic">Domestic (5% / 8% / 12%)</button>
+            <button type="button" class="mode-btn" data-prop="nondomestic" data-text="propNondomestic">Non-domestic (Flat 5%)</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="govRentLabel">Government Rent (Cap. 515)</span>
+          <div class="mode-row" role="group">
+            <button type="button" class="mode-btn" data-rent="on" data-text="govRentOn">3% Applicable</button>
+            <button type="button" class="mode-btn" data-rent="off" data-text="govRentOff">Exempt (0%)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="concessionLabel">Rates concession (Rates only, never Gov Rent)</span>
+        <div class="preset-grid" role="group">
+          <button type="button" class="seg-btn" data-preset="2025-26" data-text="preset2526">25–26 ($500 × 1Q)</button>
+          <button type="button" class="seg-btn" data-preset="2026-27" data-text="preset2627">26–27 ($500 × 2Q)</button>
+          <button type="button" class="seg-btn" data-preset="full-year" data-text="presetFull">Full Year ($500 × 4Q)</button>
+          <button type="button" class="seg-btn" data-preset="none" data-text="presetNone">None ($0)</button>
+        </div>
+        <small id="customPresetNote" class="muted num" hidden></small>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdNetRates">Net Rates / yr</span>
+          <strong id="bdNetRates" class="num accent-text" dir="ltr">HK$0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdGovRent">Gov Rent (3%) / yr</span>
+          <strong id="bdGovRent" class="num" dir="ltr">HK$0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdConcession">Concession saved</span>
+          <strong id="bdConcession" class="num" dir="ltr">HK$0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdSurcharge">Progressive extra</span>
+          <strong id="bdSurcharge" class="num" dir="ltr">HK$0</strong>
+        </div>
+      </div>
+
+      <div class="details-split">
+        <div class="detail-box">
+          <h2 class="section-subhead" data-text="tierHeading">Progressive Rates &amp; Quarterly Demand Breakdown</h2>
+          <ul id="tierList" class="tier-list"></ul>
+        </div>
+        <div class="detail-box">
+          <h3 class="section-subhead" data-text="quarterHead">Quarterly bills (Apr–Mar)</h3>
+          <div id="quarterGrid" class="quarter-grid"></div>
+        </div>
+      </div>
+
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="chartTitle">Annual Payable vs Rateable Value (HK$100k–$1.20M)</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="chartLegendTotal">Current total</span></span>
+          <span class="leg-item"><i class="swatch swatch-gross"></i><span data-text="chartLegendFlat">Legacy 5% ref.</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="curveSvg" viewBox="0 0 640 220" role="img" aria-label="Progressive rates and government rent chart"></svg>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Official Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="customCapHeading">Custom Rates Concession Override</h3>
+      <div class="field">
+        <label for="customCap" class="label" data-text="customCapLabel">Concession cap per quarter (HK$)</label>
+        <div class="stepper">
+          <button id="capDown" type="button" aria-label="-250">−250</button>
+          <input id="customCap" type="number" inputmode="numeric" min="0" max="50000" step="100" value="500">
+          <button id="capUp" type="button" aria-label="+250">+250</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="label" data-text="customQuartersLabel">Concession quarters per year</span>
+        <div class="pill-row">
+          <button type="button" class="pill-sm" data-cq="0">0Q</button>
+          <button type="button" class="pill-sm" data-cq="1">1Q</button>
+          <button type="button" class="pill-sm" data-cq="2">2Q</button>
+          <button type="button" class="pill-sm" data-cq="4">4Q</button>
+        </div>
+      </div>
+      <p class="muted" data-text="customCapNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region (Hong Kong / HK) &amp; Official Basis</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=hk-gov-rates&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Hong Kong-specific app: UI supports Traditional Chinese (zh-TW/HK) + English (en).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "HK Rates & Gov Rent Calc",
+    "regionBadge": "HK Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Official Rules",
+    "close": "Close",
+    "share": "Share",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "heroLabel": "Estimated annual total payable",
+    "perMonth": "≈ {amt} / mo · {pct}% of RV",
+    "q1Label": "Q1 (with concession)",
+    "qNormalLabel": "Normal quarter",
+    "qAllEqual": "Each quarter (Q1–Q4)",
+    "tier1Pill": "5% Tier (≤$550k)",
+    "tier2Pill": "8% Progressive Tier",
+    "tier3Pill": "12% Top Progressive Tier",
+    "nondomesticPill": "Non-domestic 5% Flat",
+    "rvLabel": "Annual Rateable Value (HK$)",
+    "rvQuickLabel": "Sample RVs:",
+    "rvSub": "Find on your RVD demand note",
+    "propTypeLabel": "Property type",
+    "propDomestic": "Domestic (5% / 8% / 12%)",
+    "propNondomestic": "Non-domestic (Flat 5%)",
+    "govRentLabel": "Government Rent (Cap. 515)",
+    "govRentOn": "3% Applicable",
+    "govRentOff": "Exempt (0%)",
+    "concessionLabel": "Rates concession (Rates only, never Gov Rent)",
+    "preset2526": "25–26 ($500 × 1Q)",
+    "preset2627": "26–27 ($500 × 2Q)",
+    "presetFull": "Full Year ($500 × 4Q)",
+    "presetNone": "None ($0)",
+    "presetCustomNote": "Custom concession active: {cap}/qtr × {q}Q (edit in ?)",
+    "bdNetRates": "Net Rates / yr",
+    "bdGovRent": "Gov Rent (3%) / yr",
+    "bdConcession": "Concession saved",
+    "bdSurcharge": "Progressive extra",
+    "tierHeading": "Progressive Rates & Quarterly Demand Breakdown",
+    "tier1Desc": "First HK$550,000 @ 5%",
+    "tier2Desc": "Next HK$250,000 @ 8%",
+    "tier3Desc": "Remainder >$800k @ 12%",
+    "flatDesc": "All RV @ 5% (Non-domestic)",
+    "govRentDesc": "Government Rent @ 3%",
+    "quarterHead": "Quarterly bills (Apr–Mar)",
+    "q1Tag": "Q1 Apr–Jun",
+    "q2Tag": "Q2 Jul–Sep",
+    "q3Tag": "Q3 Oct–Dec",
+    "q4Tag": "Q4 Jan–Mar",
+    "chartTitle": "Annual Payable vs Rateable Value (HK$100k–$1.20M)",
+    "chartLegendTotal": "Current total",
+    "chartLegendFlat": "Legacy 5% ref.",
+    "copySummary": "Copy summary",
+    "reset": "Reset",
+    "copied": "Summary copied to clipboard.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (HK RVD 2025–2026 progressive Rates 5%/8%/12% & 3% Gov Rent). Not official legal, tax, or valuation advice.",
+    "customCapHeading": "Custom Rates Concession Override",
+    "customCapLabel": "Concession cap per quarter (HK$)",
+    "customQuartersLabel": "Concession quarters per year",
+    "customCapNote": "Use this to test other Budget caps (e.g. HK$1,000 or HK$1,500 per quarter). Government Rent (3%) never receives Rates concessions.",
+    "regionHeading": "Applicable Region (Hong Kong / HK) & Official Basis",
+    "regionNotice": "Built strictly for Hong Kong (HK) properties assessed by the Rating and Valuation Department (RVD). Reflects the progressive domestic Rates effective 1 Jan 2025 (5% on first HK$550,000; 8% on next HK$250,000; 12% above HK$800,000), flat 5% for non-domestic properties, 3% Government Rent (Cap. 515), and 2025–2026 Budget concession (HK$500 cap for Q1) / 2026–2027 (HK$500 cap for Q1–Q2). For local reference only — verify exact figures on your RVD demand note.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "HK Rates & Gov Rent Calc ({prop} · {rent})\nRateable Value: {rv}\nAnnual Total Payable: {total} (≈ {monthly}/mo)\nNet Rates: {rates} (Concession: −{conc}) · Gov Rent: {govRent}\nQ1: {q1} | Q2: {q2} | Q3: {q3} | Q4: {q4}"
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "appTitle": "香港差餉與地租試算",
+    "regionBadge": "香港適用",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "說明與法規依據",
+    "close": "關閉",
+    "share": "分享",
+    "shareCopied": "已複製連結。",
+    "shareFailed": "無法分享或複製連結。",
+    "heroLabel": "預估全年應繳總額",
+    "perMonth": "約 {amt}／月 · 佔租值 {pct}%",
+    "q1Label": "首季（扣寬減後）",
+    "qNormalLabel": "常規每季",
+    "qAllEqual": "每季應繳（第 1–4 季）",
+    "tier1Pill": "5% 基本稅階（≤55萬）",
+    "tier2Pill": "8% 累進稅階",
+    "tier3Pill": "12% 最高累進稅階",
+    "nondomesticPill": "非住宅 5% 劃一",
+    "rvLabel": "應課差餉租值（HK$／年）",
+    "rvQuickLabel": "常見租值：",
+    "rvSub": "見差餉物業估價署徵收通知書",
+    "propTypeLabel": "物業類別",
+    "propDomestic": "住宅（累進 5% / 8% / 12%）",
+    "propNondomestic": "非住宅（劃一 5%）",
+    "govRentLabel": "地租（《地租條例》第 515 章）",
+    "govRentOn": "須繳 3% 地租",
+    "govRentOff": "免繳（0%）",
+    "concessionLabel": "差餉寬減（僅減差餉，不減地租）",
+    "preset2526": "25–26（1季 × $500）",
+    "preset2627": "26–27（2季 × $500）",
+    "presetFull": "全年 4季 × $500",
+    "presetNone": "無寬減（$0）",
+    "presetCustomNote": "已套用自訂寬減：每季上限 {cap} × {q} 季（可在「？」調整）",
+    "bdNetRates": "淨差餉／年",
+    "bdGovRent": "地租 3%／年",
+    "bdConcession": "寬減省額",
+    "bdSurcharge": "累進多繳",
+    "tierHeading": "差餉累進稅階與每季徵收明細",
+    "tier1Desc": "首 HK$550,000 × 5%",
+    "tier2Desc": "次 HK$250,000 × 8%",
+    "tier3Desc": "餘額 >$80萬 × 12%",
+    "flatDesc": "全額租值 × 5%（非住宅）",
+    "govRentDesc": "地租 × 3%",
+    "quarterHead": "每季通知書估算（4月–翌年3月）",
+    "q1Tag": "Q1 4–6月",
+    "q2Tag": "Q2 7–9月",
+    "q3Tag": "Q3 10–12月",
+    "q4Tag": "Q4 1–3月",
+    "chartTitle": "全年應繳總額 vs 應課差餉租值（10萬–120萬）",
+    "chartLegendTotal": "現行累進總額",
+    "chartLegendFlat": "舊制劃一 5% 參考",
+    "copySummary": "複製試算結果",
+    "reset": "重設",
+    "copied": "試算結果已複製到剪貼簿。",
+    "copyFallback": "複製失敗，請直接在螢幕選取複製。",
+    "resetDone": "已重設為預設值。",
+    "undo": "復原",
+    "disclaimerShort": "僅供本機試算參考（依香港差餉物業估價署 2025–2026 累進差餉 5%/8%/12% 及 3% 地租常數），非正式法律／稅務／財務意見。",
+    "customCapHeading": "自訂差餉寬減上限",
+    "customCapLabel": "每季寬減上限（HK$）",
+    "customQuartersLabel": "全年寬減季數",
+    "customCapNote": "可自由測試歷年或假設寬減上限（如每季 $1,000 或 $1,500）。請注意 3% 地租從不享有差餉寬減。",
+    "regionHeading": "適用地區（香港 / HK）與官方常數來源",
+    "regionNotice": "專為香港特別行政區（HK）差餉物業估價署（RVD）評定之物業設計。採用 2025 年 1 月 1 日起生效之住宅物業累進差餉制度（首 $550,000 徵收 5%、次 $250,000 徵收 8%、超過 $800,000 部分徵收 12%）、非住宅物業劃一 5%、3% 地租（第 515 章），以及 2025–2026 財政年度寬減（首季上限 $500）／2026–2027（首兩季每季上限 $500）。本工具僅供本機試算參考，非正式法律、稅務或估價意見，實際應繳金額以估價署徵收通知書為準。",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
+    "moreAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）",
+    "feedback": "回報問題／建議／敲碗",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "summaryTemplate": "香港差餉與地租試算（{prop} · {rent}）\n應課差餉租值：{rv}\n全年應繳總額：{total}（約 {monthly}／月）\n淨差餉：{rates}（寬減：−{conc}）· 地租：{govRent}\nQ1: {q1}｜Q2: {q2}｜Q3: {q3}｜Q4: {q4}"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hans')) return;
+    if (parts.includes('hant') || parts.some(part => ['tw', 'hk', 'mo'].includes(part))) {
+      return Object.hasOwn(messages, 'zh-TW') ? 'zh-TW' : undefined;
+    }
+    return;
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Hong Kong Rating & Valuation Department (RVD) Progressive Domestic Rates
+// (effective Q4 2024–25 / Jan 1, 2025 onwards) & Government Rent (Cap. 515, 3%).
+
+const RV_MIN = 0;
+const RV_MAX = 50000000;
+const CHART_MIN = 100000;
+const CHART_MAX = 1200000;
+
+const TIER1_LIMIT = 550000;
+const TIER2_LIMIT = 800000;
+const TIER1_RATE = 0.05;
+const TIER2_RATE = 0.08;
+const TIER3_RATE = 0.12;
+const NONDOMESTIC_RATE = 0.05;
+const GOV_RENT_RATE = 0.03;
+
+const CONCESSION_PRESETS = Object.freeze({
+  '2025-26': Object.freeze({ cap: 500, quarters: 1 }),
+  '2026-27': Object.freeze({ cap: 500, quarters: 2 }),
+  'full-year': Object.freeze({ cap: 500, quarters: 4 }),
+  'none': Object.freeze({ cap: 0, quarters: 0 })
+});
+
+const DEFAULT_CONFIG = Object.freeze({
+  schemaVersion: 1,
+  rateableValue: 180000,
+  propertyType: 'domestic',
+  govRent: true,
+  concessionPreset: '2025-26',
+  concessionCap: 500,
+  concessionQuarters: 1
+});
+
+function clampNumber(val, min, max, fallback) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function detectPreset(cap, quarters) {
+  for (const [key, p] of Object.entries(CONCESSION_PRESETS)) {
+    if (p.cap === cap && p.quarters === quarters) return key;
+  }
+  return 'custom';
+}
+
+function normalizeConfig(raw = {}) {
+  const rateableValue = Math.round(clampNumber(raw.rateableValue, RV_MIN, RV_MAX, DEFAULT_CONFIG.rateableValue));
+  const propertyType = raw.propertyType === 'nondomestic' ? 'nondomestic' : 'domestic';
+  const govRent = raw.govRent === false ? false : true;
+
+  let concessionCap = Math.round(clampNumber(raw.concessionCap, 0, 50000, DEFAULT_CONFIG.concessionCap));
+  let concessionQuarters = Math.round(clampNumber(raw.concessionQuarters, 0, 4, DEFAULT_CONFIG.concessionQuarters));
+  let concessionPreset = typeof raw.concessionPreset === 'string' ? raw.concessionPreset : '';
+
+  if (Object.hasOwn(CONCESSION_PRESETS, concessionPreset) &&
+      (raw.concessionCap === undefined || raw.concessionQuarters === undefined)) {
+    concessionCap = CONCESSION_PRESETS[concessionPreset].cap;
+    concessionQuarters = CONCESSION_PRESETS[concessionPreset].quarters;
+  } else {
+    concessionPreset = detectPreset(concessionCap, concessionQuarters);
+  }
+
+  return {
+    schemaVersion: 1,
+    rateableValue,
+    propertyType,
+    govRent,
+    concessionPreset,
+    concessionCap,
+    concessionQuarters
+  };
+}
+
+function evaluateRatesAndRent(rawConfig = {}) {
+  const cfg = normalizeConfig(rawConfig);
+  const rv = cfg.rateableValue;
+  const isDomestic = cfg.propertyType === 'domestic';
+
+  let tier1Rv = 0;
+  let tier2Rv = 0;
+  let tier3Rv = 0;
+  let tier1Rates = 0;
+  let tier2Rates = 0;
+  let tier3Rates = 0;
+  let marginalRate = NONDOMESTIC_RATE;
+
+  if (isDomestic) {
+    tier1Rv = Math.min(rv, TIER1_LIMIT);
+    tier2Rv = Math.min(Math.max(0, rv - TIER1_LIMIT), TIER2_LIMIT - TIER1_LIMIT);
+    tier3Rv = Math.max(0, rv - TIER2_LIMIT);
+    tier1Rates = tier1Rv * TIER1_RATE;
+    tier2Rates = tier2Rv * TIER2_RATE;
+    tier3Rates = tier3Rv * TIER3_RATE;
+    marginalRate = rv > TIER2_LIMIT ? TIER3_RATE : rv > TIER1_LIMIT ? TIER2_RATE : TIER1_RATE;
+  } else {
+    tier1Rv = rv;
+    tier1Rates = rv * NONDOMESTIC_RATE;
+    marginalRate = NONDOMESTIC_RATE;
+  }
+
+  const annualGrossRates = tier1Rates + tier2Rates + tier3Rates;
+  const baseQuarterlyRates = annualGrossRates / 4;
+
+  const annualGovRent = cfg.govRent ? rv * GOV_RENT_RATE : 0;
+  const quarterlyGovRent = annualGovRent / 4;
+
+  const quarters = [];
+  let annualConcession = 0;
+  for (let q = 1; q <= 4; q++) {
+    const concession = q <= cfg.concessionQuarters
+      ? Math.min(baseQuarterlyRates, cfg.concessionCap)
+      : 0;
+    const ratesPayable = baseQuarterlyRates - concession;
+    const govRentPayable = quarterlyGovRent;
+    const totalPayable = ratesPayable + govRentPayable;
+    annualConcession += concession;
+    quarters.push({
+      quarter: q,
+      grossRates: baseQuarterlyRates,
+      concession,
+      ratesPayable,
+      govRentPayable,
+      totalPayable
+    });
+  }
+
+  const annualNetRates = annualGrossRates - annualConcession;
+  const annualTotal = annualNetRates + annualGovRent;
+  const monthlyEquivalent = annualTotal / 12;
+  const effectivePct = rv > 0 ? (annualTotal / rv) * 100 : 0;
+  const effectiveRatesPct = rv > 0 ? (annualNetRates / rv) * 100 : 0;
+
+  // Progressive surcharge relative to legacy flat 5% domestic Rates
+  const flat5Gross = rv * NONDOMESTIC_RATE;
+  const flat5Quarterly = flat5Gross / 4;
+  const flat5Concession = Math.min(flat5Quarterly, cfg.concessionCap) * cfg.concessionQuarters;
+  const flat5AnnualTotal = (flat5Gross - flat5Concession) + annualGovRent;
+  const progressiveSurcharge = isDomestic ? Math.max(0, annualTotal - flat5AnnualTotal) : 0;
+  const flat5ReferenceTotal = flat5AnnualTotal;
+
+  const tierKey = !isDomestic ? 'nondomestic'
+    : rv > TIER2_LIMIT ? 'tier3'
+    : rv > TIER1_LIMIT ? 'tier2'
+    : 'tier1';
+
+  return {
+    config: cfg,
+    rv,
+    tierKey,
+    marginalRate,
+    tiers: {
+      tier1: { rv: tier1Rv, rate: TIER1_RATE, rates: tier1Rates },
+      tier2: { rv: tier2Rv, rate: TIER2_RATE, rates: tier2Rates },
+      tier3: { rv: tier3Rv, rate: TIER3_RATE, rates: tier3Rates }
+    },
+    annualGrossRates,
+    annualConcession,
+    annualNetRates,
+    annualGovRent,
+    annualTotal,
+    monthlyEquivalent,
+    effectivePct,
+    effectiveRatesPct,
+    progressiveSurcharge,
+    flat5ReferenceTotal,
+    quarters
+  };
+}
+
+function buildCurve(rawConfig = {}) {
+  const cfg = normalizeConfig(rawConfig);
+  const points = [];
+  for (let rv = CHART_MIN; rv <= CHART_MAX; rv += 25000) {
+    const res = evaluateRatesAndRent({ ...cfg, rateableValue: rv });
+    points.push({
+      rv,
+      total: res.annualTotal,
+      flat5Total: res.flat5ReferenceTotal,
+      netRates: res.annualNetRates,
+      govRent: res.annualGovRent
+    });
+  }
+  return { minRv: CHART_MIN, maxRv: CHART_MAX, points };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    RV_MIN,
+    RV_MAX,
+    CHART_MIN,
+    CHART_MAX,
+    TIER1_LIMIT,
+    TIER2_LIMIT,
+    TIER1_RATE,
+    TIER2_RATE,
+    TIER3_RATE,
+    NONDOMESTIC_RATE,
+    GOV_RENT_RATE,
+    CONCESSION_PRESETS,
+    DEFAULT_CONFIG,
+    normalizeConfig,
+    evaluateRatesAndRent,
+    buildCurve
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'hk-gov-rates.language';
+const stateKey = 'hk-gov-rates.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_CONFIG);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_CONFIG);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_CONFIG);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatHKD(amount) {
+  return 'HK$' + Math.round(amount).toLocaleString('en-US');
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'hk-gov-rates', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(storageKey, choice);
+    else localStorage.removeItem(storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const code = currentLang();
+    const t = messages[code];
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.shareCopied);
+        return;
+      } catch {}
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = summary;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  };
+}
+
+function svgEl(tag, attrs = {}, text = '') {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  if (text) node.textContent = text;
+  return node;
+}
+
+function renderCurve(result) {
+  const svg = el('curveSvg');
+  if (!svg) return;
+  const W = 640;
+  const H = 220;
+  const pad = { top: 28, right: 20, bottom: 26, left: 60 };
+  const plotW = W - pad.left - pad.right;
+  const plotH = H - pad.top - pad.bottom;
+
+  const curve = buildCurve(state);
+  const minX = curve.minRv;
+  const maxX = curve.maxRv;
+  const maxY = Math.max(120000, ...curve.points.map(p => p.total)) * 1.05;
+  const minY = 0;
+
+  const xOf = rv => pad.left + ((Math.min(maxX, Math.max(minX, rv)) - minX) / (maxX - minX)) * plotW;
+  const yOf = val => pad.top + (1 - (Math.min(maxY, Math.max(minY, val)) - minY) / (maxY - minY)) * plotH;
+
+  const nodes = [];
+  const stepY = maxY > 140000 ? 40000 : 25000;
+  for (let v = 0; v <= maxY; v += stepY) {
+    const y = yOf(v);
+    nodes.push(svgEl('line', {
+      x1: pad.left, y1: y, x2: W - pad.right, y2: y,
+      stroke: '#e2e0d5', 'stroke-width': 1
+    }));
+    nodes.push(svgEl('text', {
+      x: pad.left - 8, y: y + 4,
+      'text-anchor': 'end', fill: '#5b665e', 'font-size': 11
+    }, '$' + Math.round(v / 1000) + 'k'));
+  }
+
+  for (let rv = 200000; rv <= maxX; rv += 200000) {
+    const x = xOf(rv);
+    nodes.push(svgEl('text', {
+      x, y: H - 8, 'text-anchor': 'middle', fill: '#5b665e', 'font-size': 11
+    }, rv >= 1000000 ? '$' + (rv / 1000000).toFixed(1) + 'M' : '$' + (rv / 1000) + 'k'));
+  }
+
+  if (state.propertyType === 'domestic') {
+    for (const m of [
+      { rv: 550000, label: '$550k (8%)', anchor: 'end', dx: -4 },
+      { rv: 800000, label: '$800k (12%)', anchor: 'start', dx: 4 }
+    ]) {
+      const x = xOf(m.rv);
+      nodes.push(svgEl('line', {
+        x1: x, y1: pad.top, x2: x, y2: H - pad.bottom,
+        stroke: '#c6c3b6', 'stroke-width': 1.2, 'stroke-dasharray': '3 3'
+      }));
+      nodes.push(svgEl('text', {
+        x: x + m.dx, y: 15, 'text-anchor': m.anchor,
+        fill: '#5b665e', 'font-size': 10.5, 'font-weight': 600
+      }, m.label));
+    }
+
+    const flatPts = curve.points.map(p => `${xOf(p.rv).toFixed(1)},${yOf(p.flat5Total).toFixed(1)}`).join(' ');
+    nodes.push(svgEl('polyline', {
+      fill: 'none', stroke: '#b7b4a6', 'stroke-width': 1.6,
+      'stroke-dasharray': '4 4', points: flatPts
+    }));
+  }
+
+  const pts = curve.points.map(p => `${xOf(p.rv).toFixed(1)},${yOf(p.total).toFixed(1)}`).join(' ');
+  nodes.push(svgEl('polyline', {
+    fill: 'none', stroke: '#2f5746', 'stroke-width': 2.6,
+    'stroke-linejoin': 'round', points: pts
+  }));
+
+  if (result.rv >= minX && result.rv <= maxX) {
+    const cx = xOf(result.rv);
+    const cy = yOf(result.annualTotal);
+    nodes.push(svgEl('line', {
+      x1: cx, y1: pad.top, x2: cx, y2: H - pad.bottom,
+      stroke: '#252f28', 'stroke-width': 1, 'stroke-opacity': 0.35
+    }));
+    nodes.push(svgEl('circle', {
+      cx, cy, r: 6,
+      fill: result.tierKey === 'tier3' ? '#a63429' : result.tierKey === 'tier2' ? '#9a5b13' : '#2f5746',
+      stroke: '#fffef9', 'stroke-width': 2.2
+    }));
+  }
+
+  svg.replaceChildren(...nodes);
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const result = evaluateRatesAndRent(state);
+  state = result.config;
+
+  const pillMap = {
+    tier1: t.tier1Pill,
+    tier2: t.tier2Pill,
+    tier3: t.tier3Pill,
+    nondomestic: t.nondomesticPill
+  };
+  const pill = el('tierPill');
+  pill.dataset.tier = result.tierKey;
+  pill.textContent = pillMap[result.tierKey];
+
+  el('annualTotalValue').textContent = formatHKD(result.annualTotal);
+  el('monthlySub').textContent = t.perMonth
+    .replace('{amt}', formatHKD(result.monthlyEquivalent))
+    .replace('{pct}', result.effectivePct.toFixed(2));
+
+  const q1 = result.quarters[0];
+  const q4 = result.quarters[3];
+  if (Math.round(q1.totalPayable) === Math.round(q4.totalPayable)) {
+    el('footLeft').textContent = t.qAllEqual;
+    el('footRight').textContent = formatHKD(q1.totalPayable);
+  } else {
+    el('footLeft').textContent = `${t.q1Label}: ${formatHKD(q1.totalPayable)}`;
+    el('footRight').textContent = `${t.qNormalLabel}: ${formatHKD(q4.totalPayable)}`;
+  }
+
+  // Controls sync
+  const rvInput = el('rv');
+  if (document.activeElement !== rvInput) rvInput.value = String(state.rateableValue);
+  el('rvRange').value = String(Math.min(1200000, Math.max(50000, state.rateableValue)));
+
+  const capInput = el('customCap');
+  if (document.activeElement !== capInput) capInput.value = String(state.concessionCap);
+
+  for (const btn of document.querySelectorAll('[data-rv]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.rv) === state.rateableValue));
+  }
+  for (const btn of document.querySelectorAll('[data-prop]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.prop === state.propertyType));
+  }
+  for (const btn of document.querySelectorAll('[data-rent]')) {
+    btn.setAttribute('aria-pressed', String((btn.dataset.rent === 'on') === state.govRent));
+  }
+  for (const btn of document.querySelectorAll('[data-preset]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.preset === state.concessionPreset));
+  }
+  for (const btn of document.querySelectorAll('[data-cq]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.cq) === state.concessionQuarters));
+  }
+
+  const customNote = el('customPresetNote');
+  if (state.concessionPreset === 'custom') {
+    customNote.hidden = false;
+    customNote.textContent = t.presetCustomNote
+      .replace('{cap}', formatHKD(state.concessionCap))
+      .replace('{q}', String(state.concessionQuarters));
+  } else {
+    customNote.hidden = true;
+    customNote.textContent = '';
+  }
+
+  // Breakdown summary
+  el('bdNetRates').textContent = formatHKD(result.annualNetRates);
+  el('bdGovRent').textContent = formatHKD(result.annualGovRent);
+  el('bdConcession').textContent = result.annualConcession > 0 ? '−' + formatHKD(result.annualConcession) : formatHKD(0);
+  el('bdSurcharge').textContent = result.progressiveSurcharge > 0 ? '+' + formatHKD(result.progressiveSurcharge) : formatHKD(0);
+
+  // Tier list
+  const tierList = el('tierList');
+  const rows = state.propertyType === 'domestic'
+    ? [
+        { desc: t.tier1Desc, val: formatHKD(result.tiers.tier1.rates), active: result.tiers.tier1.rv > 0 },
+        { desc: t.tier2Desc, val: formatHKD(result.tiers.tier2.rates), active: result.tiers.tier2.rv > 0 },
+        { desc: t.tier3Desc, val: formatHKD(result.tiers.tier3.rates), active: result.tiers.tier3.rv > 0 },
+        { desc: t.govRentDesc, val: formatHKD(result.annualGovRent), active: state.govRent }
+      ]
+    : [
+        { desc: t.flatDesc, val: formatHKD(result.tiers.tier1.rates), active: result.rv > 0 },
+        { desc: t.govRentDesc, val: formatHKD(result.annualGovRent), active: state.govRent }
+      ];
+  const liNodes = rows.map(r => {
+    const li = document.createElement('li');
+    if (!r.active) li.className = 'is-dim';
+    const left = document.createElement('span');
+    left.textContent = r.desc;
+    const right = document.createElement('strong');
+    right.className = 'num';
+    right.dir = 'ltr';
+    right.textContent = r.val;
+    li.append(left, right);
+    return li;
+  });
+  tierList.replaceChildren(...liNodes);
+
+  // Quarterly bills grid
+  const qTags = [t.q1Tag, t.q2Tag, t.q3Tag, t.q4Tag];
+  const qNodes = result.quarters.map((q, idx) => {
+    const cell = document.createElement('div');
+    cell.className = 'q-cell';
+    const head = document.createElement('span');
+    head.textContent = qTags[idx];
+    const amt = document.createElement('strong');
+    amt.className = 'num';
+    amt.dir = 'ltr';
+    amt.textContent = formatHKD(q.totalPayable);
+    cell.append(head, amt);
+    if (q.concession > 0) {
+      const sub = document.createElement('small');
+      sub.className = 'num';
+      sub.dir = 'ltr';
+      sub.textContent = '−' + formatHKD(q.concession);
+      cell.append(sub);
+    }
+    return cell;
+  });
+  el('quarterGrid').replaceChildren(...qNodes);
+
+  renderCurve(result);
+}
+
+function updateState(patch) {
+  state = normalizeConfig({ ...state, ...patch });
+  saveState();
+  render();
+}
+
+el('rvDown').onclick = () => updateState({ rateableValue: Math.max(0, state.rateableValue - 10000) });
+el('rvUp').onclick = () => updateState({ rateableValue: state.rateableValue + 10000 });
+el('rv').oninput = () => {
+  const v = Number(el('rv').value);
+  if (Number.isFinite(v) && v >= 0) updateState({ rateableValue: v });
+};
+el('rv').onblur = () => { el('rv').value = String(state.rateableValue); };
+el('rvRange').oninput = () => updateState({ rateableValue: Number(el('rvRange').value) });
+
+for (const btn of document.querySelectorAll('[data-rv]')) {
+  btn.onclick = () => updateState({ rateableValue: Number(btn.dataset.rv) });
+}
+for (const btn of document.querySelectorAll('[data-prop]')) {
+  btn.onclick = () => updateState({ propertyType: btn.dataset.prop });
+}
+for (const btn of document.querySelectorAll('[data-rent]')) {
+  btn.onclick = () => updateState({ govRent: btn.dataset.rent === 'on' });
+}
+for (const btn of document.querySelectorAll('[data-preset]')) {
+  btn.onclick = () => {
+    const preset = CONCESSION_PRESETS[btn.dataset.preset];
+    if (!preset) return;
+    updateState({
+      concessionPreset: btn.dataset.preset,
+      concessionCap: preset.cap,
+      concessionQuarters: preset.quarters
+    });
+  };
+}
+
+el('capDown').onclick = () => updateState({
+  concessionPreset: 'custom',
+  concessionCap: Math.max(0, state.concessionCap - 250)
+});
+el('capUp').onclick = () => updateState({
+  concessionPreset: 'custom',
+  concessionCap: state.concessionCap + 250
+});
+el('customCap').oninput = () => {
+  const v = Number(el('customCap').value);
+  if (Number.isFinite(v) && v >= 0) {
+    updateState({ concessionPreset: 'custom', concessionCap: v });
+  }
+};
+el('customCap').onblur = () => { el('customCap').value = String(state.concessionCap); };
+
+for (const btn of document.querySelectorAll('[data-cq]')) {
+  btn.onclick = () => updateState({
+    concessionPreset: 'custom',
+    concessionQuarters: Number(btn.dataset.cq)
+  });
+}
+
+// Scrub on SVG curve
+function scrubSvg(clientX) {
+  const svg = el('curveSvg');
+  if (!svg) return;
+  const rect = svg.getBoundingClientRect();
+  if (!rect.width) return;
+  const svgX = ((clientX - rect.left) / rect.width) * 640;
+  const ratio = Math.max(0, Math.min(1, (svgX - 60) / (640 - 60 - 20)));
+  const rv = Math.round((CHART_MIN + ratio * (CHART_MAX - CHART_MIN)) / 5000) * 5000;
+  updateState({ rateableValue: rv });
+}
+
+el('curveSvg').addEventListener('pointerdown', e => {
+  scrubSvg(e.clientX);
+});
+
+el('copySummary').onclick = async () => {
+  const code = currentLang();
+  const t = messages[code];
+  const res = evaluateRatesAndRent(state);
+  const text = t.summaryTemplate
+    .replace('{prop}', state.propertyType === 'domestic' ? t.propDomestic : t.propNondomestic)
+    .replace('{rent}', state.govRent ? t.govRentOn : t.govRentOff)
+    .replace('{rv}', formatHKD(res.rv))
+    .replace('{total}', formatHKD(res.annualTotal))
+    .replace('{monthly}', formatHKD(res.monthlyEquivalent))
+    .replace('{rates}', formatHKD(res.annualNetRates))
+    .replace('{conc}', formatHKD(res.annualConcession))
+    .replace('{govRent}', formatHKD(res.annualGovRent))
+    .replace('{q1}', formatHKD(res.quarters[0].totalPayable))
+    .replace('{q2}', formatHKD(res.quarters[1].totalPayable))
+    .replace('{q3}', formatHKD(res.quarters[2].totalPayable))
+    .replace('{q4}', formatHKD(res.quarters[3].totalPayable));
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copied);
+    } else {
+      showToast(t.copyFallback);
+    }
+  } catch {
+    showToast(t.copyFallback);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig(DEFAULT_CONFIG);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+</body>
+</html>
