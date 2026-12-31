@@ -1,22 +1,26 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-HK" data-region="HK">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="HK Rates & Gov Rent Calc — offline calculator for Hong Kong RVD progressive domestic Rates (5%/8%/12% tiers), quarterly Rates concessions, and 3% Government Rent.">
+  <meta name="theme-color" content="#b91c1c">
+  <meta name="description" content="Calculate 2026/27 Hong Kong RVD progressive domestic Rates (5%/8%/12% at HK$550k/HK$800k), non-domestic flat 5%, Q1–Q2 HK$500/qtr rates concession (max HK$1,000/yr), and Cap. 515 3% Government Rent offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="HK Rates & Gov Rent Calc">
-  <meta property="og:description" content="Calculate Hong Kong RVD progressive Rates (5%/8%/12%), quarterly concession caps, and 3% Government Rent offline.">
-  <title>HK Rates &amp; Gov Rent Calc</title>
+  <meta property="og:title" content="香港差餉與地租試算 (2026/27)">
+  <meta property="og:description" content="Offline 2026/27 Hong Kong RVD calculator for progressive domestic Rates (5%/8%/12%), Q1–Q2 HK$500 rates concession, and 3% Government Rent.">
+  <title>香港差餉與地租試算 (2026/27)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -25,217 +29,196 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#main" data-text="skipToMain">跳至試算表單</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
         <div class="title-row">
-          <strong id="appTitle">HK Rates &amp; Gov Rent Calc</strong>
-          <span class="region-badge" data-text="regionBadge">HK Only</span>
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M6 18V9.5L12 5l6 4.5V18M9.5 18v-5h5v5" fill="none"></path>
+          </svg>
+          <strong data-text="appName">香港差餉與地租試算 2026/27</strong>
         </div>
-        <span class="ver-wrap" dir="ltr">
-          <small id="version"></small>
-          <small class="beta-tag">· Beta</small>
-          <small class="byline">by TaiOne</small>
-        </span>
+        <span class="sub" data-text="appSub">累進差餉 5%/8%/12% · 26/27 首兩季寬減 $500 · 3% 地租</span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
-        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+        <label class="sr-only" for="langSelect" data-text="langLabel">語言</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="zh-HK" selected>香港繁體</option>
+          <option value="zh-TW">台灣繁體</option>
+          <option value="en">EN</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="hk-gov-rates-offline.html" data-text="offlineSave" data-title="offlineTitle">離線版</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">關於</button>
       </div>
     </header>
 
-    <section class="card hero-card" aria-live="polite">
-      <div class="hero-head">
-        <span class="label" data-text="heroLabel">Estimated annual total payable</span>
-        <span id="tierPill" class="status-pill" data-tier="tier1">5% Tier (≤$550k)</span>
-      </div>
-      <div class="hero-metric">
-        <output id="annualTotalValue" dir="ltr">HK$0</output>
-        <span id="monthlySub" class="sub-metric num"></span>
-      </div>
-      <div class="hero-foot">
-        <span id="footLeft" class="muted num"></span>
-        <strong id="footRight" class="num" dir="ltr">HK$0</strong>
-      </div>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">香港 RVD 2026/27（住宅累進 5%/8%/12% · 首兩季每季寬減上限 HK$500 · 第 515 章 3% 地租）</span>
+    </div>
+
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
+
+    <section class="mobile-summary-strip" aria-label="Hong Kong Rates Summary">
+      <div class="ms-item"><span data-text="msTotal">全年應繳</span><strong id="msTotalVal">HK$15,000.00</strong></div>
+      <div class="ms-item"><span data-text="msNetRates">全年淨差餉</span><strong id="msNetRatesVal">HK$9,000.00</strong></div>
+      <div class="ms-item"><span data-text="msGovRent">全年地租 3%</span><strong id="msGovRentVal">HK$6,000.00</strong></div>
     </section>
 
-    <section class="card controls-card">
-      <div class="field">
-        <div class="field-head">
-          <label for="rv" class="label" data-text="rvLabel">Annual Rateable Value (HK$)</label>
-          <small class="muted" data-text="rvSub">Find on your RVD demand note</small>
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">物業租值與 2026/27 徵收條件</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">重設</button>
         </div>
-        <div class="stepper">
-          <button id="rvDown" type="button" aria-label="-10000">−10k</button>
-          <input id="rv" type="number" inputmode="numeric" min="0" max="50000000" step="1000" value="180000">
-          <button id="rvUp" type="button" aria-label="+10000">+10k</button>
+
+        <div class="preset-row" role="group" aria-label="Quick scenarios">
+          <button type="button" class="chip" data-preset="std200k" data-text="presetStd200k">標準 $20萬</button>
+          <button type="button" class="chip" data-preset="low30k" data-text="presetLow30k">低租值 $3萬</button>
+          <button type="button" class="chip" data-preset="tier8_700k" data-text="presetTier8">8% 階 $70萬</button>
+          <button type="button" class="chip" data-preset="lux1m" data-text="presetLux1m">12% 階 $100萬</button>
         </div>
-        <input id="rvRange" type="range" min="50000" max="1200000" step="5000" value="180000" aria-label="Rateable Value slider">
-        <div class="quick-row" role="group" aria-label="Sample RVs">
-          <span class="quick-label" data-text="rvQuickLabel">Sample RVs:</span>
-          <div class="pill-row">
-            <button type="button" class="pill-sm" data-rv="180000">$180k</button>
-            <button type="button" class="pill-sm" data-rv="360000">$360k</button>
-            <button type="button" class="pill-sm" data-rv="600000">$600k</button>
-            <button type="button" class="pill-sm" data-rv="960000">$960k</button>
+
+        <div class="fields-grid">
+          <div class="field field-wide">
+            <label for="rateableValueHkd" data-text="lblRv">應課差餉租值（HK$／年）</label>
+            <input id="rateableValueHkd" name="rateableValueHkd" type="text" inputmode="decimal" autocomplete="off" value="200000.00">
+            <small class="hint" data-text="hintRv">請輸入差餉物業估價署通知書所載全年租值（0–50,000,000，不加逗號）。住宅首 $55 萬 5%、次 $25 萬 8%、逾 $80 萬 12%。</small>
+          </div>
+          <div class="field field-wide">
+            <label for="propertyType" data-text="lblPropertyType">物業類別</label>
+            <select id="propertyType" name="propertyType">
+              <option value="domestic" data-text="propDomestic" selected>住宅（累進 5%/8%/12%）</option>
+              <option value="nondomestic" data-text="propNondomestic">非住宅（劃一 5%）</option>
+            </select>
+            <small class="hint" data-text="hintPropertyType">私人住宅適用三級累進差餉；工商舖等非住宅物業維持劃一 5%。</small>
+          </div>
+          <div class="field field-wide">
+            <label for="concessionScheme" data-text="lblConcession">差餉寬減方案</label>
+            <select id="concessionScheme" name="concessionScheme">
+              <option value="budget_2026_27" data-text="conc2627" selected>2026/27（2季 × $500）</option>
+              <option value="budget_2025_26" data-text="conc2526">2025/26（1季 × $500）</option>
+              <option value="none" data-text="concNone">不套用寬減（$0）</option>
+            </select>
+            <small class="hint" data-text="hintConcession">2026/27 財政預算案寬減首兩季差餉，每季上限 HK$500（全年最多 HK$1,000）；寬減從不適用於地租。</small>
+          </div>
+          <div class="field field-wide">
+            <label for="govRentApplicable" data-text="lblGovRent">地租（第 515 章）</label>
+            <select id="govRentApplicable" name="govRentApplicable">
+              <option value="yes_3pct" data-text="govRentYes" selected>須繳 3% 地租</option>
+              <option value="no_exempt" data-text="govRentNo">豁免／無須繳交 (0%)</option>
+            </select>
+            <small class="hint" data-text="hintGovRent">新界及部分 1997 年後續期契約物業須按應課差餉租值 3% 繳交地租。</small>
           </div>
         </div>
-      </div>
 
-      <div class="two-col">
-        <div class="field">
-          <span class="label" data-text="propTypeLabel">Property type</span>
-          <div class="mode-row" role="group">
-            <button type="button" class="mode-btn" data-prop="domestic" data-text="propDomestic">Domestic (5% / 8% / 12%)</button>
-            <button type="button" class="mode-btn" data-prop="nondomestic" data-text="propNondomestic">Non-domestic (Flat 5%)</button>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">在此瀏覽器保存設定</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">清除已存資料</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">確認清除？</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">取消</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">2026/27 差餉與地租試算結果</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">複製</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">匯出 CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">分享</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">列印 A4</button>
           </div>
         </div>
 
-        <div class="field">
-          <span class="label" data-text="govRentLabel">Government Rent (Cap. 515)</span>
-          <div class="mode-row" role="group">
-            <button type="button" class="mode-btn" data-rent="on" data-text="govRentOn">3% Applicable</button>
-            <button type="button" class="mode-btn" data-rent="off" data-text="govRentOff">Exempt (0%)</button>
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiTotal">全年應繳總額</span>
+            <strong id="kpiTotalVal" class="kpi-value">HK$15,000.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiNetRates">全年淨差餉</span>
+            <strong id="kpiNetRatesVal" class="kpi-value">HK$9,000.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiGovRent">全年地租 (3%)</span>
+            <strong id="kpiGovRentVal" class="kpi-value">HK$6,000.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiConcession">寬減節省金額</span>
+            <strong id="kpiConcessionVal" class="kpi-value">HK$1,000.00</strong>
           </div>
         </div>
-      </div>
 
-      <div class="field">
-        <span class="label" data-text="concessionLabel">Rates concession (Rates only, never Gov Rent)</span>
-        <div class="preset-grid" role="group">
-          <button type="button" class="seg-btn" data-preset="2025-26" data-text="preset2526">25–26 ($500 × 1Q)</button>
-          <button type="button" class="seg-btn" data-preset="2026-27" data-text="preset2627">26–27 ($500 × 2Q)</button>
-          <button type="button" class="seg-btn" data-preset="full-year" data-text="presetFull">Full Year ($500 × 4Q)</button>
-          <button type="button" class="seg-btn" data-preset="none" data-text="presetNone">None ($0)</button>
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">2026/27 累進差餉與每季徵收明細</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowTier1">首 HK$550,000（5%／非住宅 5%）</dt><dd id="rowTier1Val">—</dd></div>
+            <div><dt data-text="rowTier2">次 HK$250,000（$55萬–$80萬 @ 8%）</dt><dd id="rowTier2Val">—</dd></div>
+            <div><dt data-text="rowTier3">餘額逾 HK$800,000（@ 12%）</dt><dd id="rowTier3Val">—</dd></div>
+            <div><dt data-text="rowGrossRates">全年寬減前差餉總額</dt><dd id="rowGrossRatesVal">—</dd></div>
+            <div><dt data-text="rowTotalConc">差餉寬減總額（僅扣差餉）</dt><dd id="rowTotalConcVal">—</dd></div>
+            <div><dt data-text="rowNetRates">全年應繳淨差餉</dt><dd id="rowNetRatesVal">—</dd></div>
+            <div><dt data-text="rowGovRent">全年地租（租值 × 3%）</dt><dd id="rowGovRentVal">—</dd></div>
+            <div><dt data-text="rowAnnualTotal">全年應繳總額（淨差餉＋地租）</dt><dd id="rowAnnualTotalVal">—</dd></div>
+            <div><dt data-text="rowQ1Bill">第 1 季通知書（4–6 月）</dt><dd id="rowQ1BillVal">—</dd></div>
+            <div><dt data-text="rowQ2Bill">第 2 季通知書（7–9 月）</dt><dd id="rowQ2BillVal">—</dd></div>
+            <div><dt data-text="rowQ3Q4Bill">第 3／4 季每季（10–3 月）</dt><dd id="rowQ3Q4BillVal">—</dd></div>
+            <div><dt data-text="rowMonthly">折合每月平均支出</dt><dd id="rowMonthlyVal">—</dd></div>
+            <div><dt data-text="rowSurcharge">累進差餉較舊制 5% 多繳</dt><dd id="rowSurchargeVal">—</dd></div>
+            <div><dt data-text="rowRatesMeta">邊際差餉率／實質總負擔率</dt><dd id="rowRatesMetaVal">—</dd></div>
+          </dl>
         </div>
-        <small id="customPresetNote" class="muted num" hidden></small>
-      </div>
-    </section>
 
-    <section class="card chart-card">
-      <div class="breakdown-grid">
-        <div class="bd-cell">
-          <span data-text="bdNetRates">Net Rates / yr</span>
-          <strong id="bdNetRates" class="num accent-text" dir="ltr">HK$0</strong>
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">剪貼簿受限 — 請選取並複製以下內容：</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">關閉</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
         </div>
-        <div class="bd-cell">
-          <span data-text="bdGovRent">Gov Rent (3%) / yr</span>
-          <strong id="bdGovRent" class="num" dir="ltr">HK$0</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="bdConcession">Concession saved</span>
-          <strong id="bdConcession" class="num" dir="ltr">HK$0</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="bdSurcharge">Progressive extra</span>
-          <strong id="bdSurcharge" class="num" dir="ltr">HK$0</strong>
-        </div>
-      </div>
+      </section>
+    </div>
 
-      <div class="details-split">
-        <div class="detail-box">
-          <h2 class="section-subhead" data-text="tierHeading">Progressive Rates &amp; Quarterly Demand Breakdown</h2>
-          <ul id="tierList" class="tier-list"></ul>
-        </div>
-        <div class="detail-box">
-          <h3 class="section-subhead" data-text="quarterHead">Quarterly bills (Apr–Mar)</h3>
-          <div id="quarterGrid" class="quarter-grid"></div>
-        </div>
-      </div>
-
-      <div class="chart-head">
-        <h2 class="chart-title" data-text="chartTitle">Annual Payable vs Rateable Value (HK$100k–$1.20M)</h2>
-        <div class="legend" dir="ltr">
-          <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="chartLegendTotal">Current total</span></span>
-          <span class="leg-item"><i class="swatch swatch-gross"></i><span data-text="chartLegendFlat">Legacy 5% ref.</span></span>
-        </div>
-      </div>
-
-      <div class="svg-wrap">
-        <svg id="curveSvg" viewBox="0 0 640 220" role="img" aria-label="Progressive rates and government rent chart"></svg>
-      </div>
-
-      <div class="action-row">
-        <button id="copySummary" type="button" class="btn-secondary">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <span data-text="copySummary">Copy summary</span>
-        </button>
-        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
-      </div>
-      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">法規依據（2026/27）與適用範圍</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.rvd.gov.hk/en/our_services/rates.html" target="_blank" rel="noopener noreferrer">香港差餉物業估價署 (RVD) — 住宅物業累進差餉制度 (5% / 8% / 12%) 及非住宅 5%</a></li>
+        <li><a href="https://www.rvd.gov.hk/en/public/rates_concession.html" target="_blank" rel="noopener noreferrer">香港差餉物業估價署 (RVD) — 2026-27 年度差餉寬減（首兩季每季上限 HK$500）</a></li>
+        <li><a href="https://www.rvd.gov.hk/en/our_services/government_rent.html" target="_blank" rel="noopener noreferrer">香港差餉物業估價署 (RVD) — 《地租（評估及徵收）條例》（第 515 章）3% 地租</a></li>
+      </ul>
     </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; Official Rules</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-
-    <button id="share" type="button" data-text="share">Share</button>
-
-    <section class="help-section">
-      <h3 data-text="customCapHeading">Custom Rates Concession Override</h3>
-      <div class="field">
-        <label for="customCap" class="label" data-text="customCapLabel">Concession cap per quarter (HK$)</label>
-        <div class="stepper">
-          <button id="capDown" type="button" aria-label="-250">−250</button>
-          <input id="customCap" type="number" inputmode="numeric" min="0" max="50000" step="100" value="500">
-          <button id="capUp" type="button" aria-label="+250">+250</button>
-        </div>
-      </div>
-      <div class="field">
-        <span class="label" data-text="customQuartersLabel">Concession quarters per year</span>
-        <div class="pill-row">
-          <button type="button" class="pill-sm" data-cq="0">0Q</button>
-          <button type="button" class="pill-sm" data-cq="1">1Q</button>
-          <button type="button" class="pill-sm" data-cq="2">2Q</button>
-          <button type="button" class="pill-sm" data-cq="4">4Q</button>
-        </div>
-      </div>
-      <p class="muted" data-text="customCapNote"></p>
-    </section>
-
-    <section class="help-section">
-      <h3 data-text="regionHeading">Applicable Region (Hong Kong / HK) &amp; Official Basis</h3>
-      <p data-text="regionNotice"></p>
-    </section>
-
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">關於</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">關閉</button>
+    </div>
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>hk-gov-rates-2026-27</code> · <span id="activeVersion">v003</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="hk-gov-rates.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">連網開啟時自動檢查更新</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">檢查更新</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-
-    <footer>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=hk-gov-rates&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
-  </div>
 </body>
 </html>

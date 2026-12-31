@@ -1,208 +1,151 @@
-'use strict';
+/* Auto-generated single-engine calc.js by webapp-kit/tools/compile-calc.mjs (v1.2).
+ * Source of truth: tools/calculator-kit/descriptor.json -> calc-descriptor.js + calc-kit.js.
+ */
+(function (root, factory) {
+  const api = factory(root);
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  }
+  root.hkGovRatesCalc = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, (root) => {
+  'use strict';
 
-// Hong Kong Rating & Valuation Department (RVD) Progressive Domestic Rates
-// (effective Q4 2024–25 / Jan 1, 2025 onwards) & Government Rent (Cap. 515, 3%).
+  const CK = (typeof module === 'object' && module.exports)
+    ? require('./calc-kit.js')
+    : root.CalculatorKit;
+  const DESC = (typeof module === 'object' && module.exports)
+    ? require('./calc-descriptor.js')
+    : root.CalculatorDescriptor;
 
-const RV_MIN = 0;
-const RV_MAX = 50000000;
-const CHART_MIN = 100000;
-const CHART_MAX = 1200000;
+  if (!CK || !DESC) {
+    throw new Error('hk-gov-rates: calc-kit.js and calc-descriptor.js must be loaded before calc.js');
+  }
 
-const TIER1_LIMIT = 550000;
-const TIER2_LIMIT = 800000;
-const TIER1_RATE = 0.05;
-const TIER2_RATE = 0.08;
-const TIER3_RATE = 0.12;
-const NONDOMESTIC_RATE = 0.05;
-const GOV_RENT_RATE = 0.03;
+  const engine = CK.createCalculatorEngine(DESC);
 
-const CONCESSION_PRESETS = Object.freeze({
-  '2025-26': Object.freeze({ cap: 500, quarters: 1 }),
-  '2026-27': Object.freeze({ cap: 500, quarters: 2 }),
-  'full-year': Object.freeze({ cap: 500, quarters: 4 }),
-  'none': Object.freeze({ cap: 0, quarters: 0 })
+  const LAW_META = Object.freeze({
+    ruleSetId: "hk-gov-rates-2026-27",
+    region: "HK",
+    taxYear: 2026,
+    effectiveFrom: "2026-04-01",
+    effectiveTo: "2027-03-31",
+    reviewDue: "2027-04-01",
+    authority: "Rating and Valuation Department (RVD Hong Kong)",
+    officialUrl: "https://www.rvd.gov.hk/en/our_services/rates.html",
+    currency: "HKD",
+    timeZone: "Asia/Hong_Kong"
+  });
+
+  const STORAGE_KEYS = Object.freeze({
+    stateV2: 'hk-gov-rates-state-v2',
+    mirrorV2: 'hk-gov-rates-mirror-v2',
+    optIn: 'hk-gov-rates-optin-v2',
+    optInGen: 'hk-gov-rates-optingen-v2',
+    lang: 'hk-gov-rates-lang-v1'
+  });
+
+  const DEFAULTS = Object.freeze({
+  "rateableValueHkd": "200000.00",
+  "propertyType": "domestic",
+  "concessionScheme": "budget_2026_27",
+  "govRentApplicable": "yes_3pct"
 });
 
-const DEFAULT_CONFIG = Object.freeze({
-  schemaVersion: 1,
-  rateableValue: 180000,
-  propertyType: 'domestic',
-  govRent: true,
-  concessionPreset: '2025-26',
-  concessionCap: 500,
-  concessionQuarters: 1
+  const PRESETS = Object.freeze({
+  "std200k": {
+    "rateableValueHkd": "200000.00",
+    "propertyType": "domestic",
+    "concessionScheme": "budget_2026_27",
+    "govRentApplicable": "yes_3pct"
+  },
+  "low30k": {
+    "rateableValueHkd": "30000.00",
+    "propertyType": "domestic",
+    "concessionScheme": "budget_2026_27",
+    "govRentApplicable": "yes_3pct"
+  },
+  "tier8_700k": {
+    "rateableValueHkd": "700000.00",
+    "propertyType": "domestic",
+    "concessionScheme": "budget_2026_27",
+    "govRentApplicable": "yes_3pct"
+  },
+  "lux1m": {
+    "rateableValueHkd": "1000000.00",
+    "propertyType": "domestic",
+    "concessionScheme": "budget_2026_27",
+    "govRentApplicable": "yes_3pct"
+  }
 });
 
-function clampNumber(val, min, max, fallback) {
-  const n = Number(val);
-  if (!Number.isFinite(n)) return fallback;
-  return Math.min(max, Math.max(min, n));
-}
+  const DEFAULT_EVAL_DATE = '2026-06-01';
 
-function detectPreset(cap, quarters) {
-  for (const [key, p] of Object.entries(CONCESSION_PRESETS)) {
-    if (p.cap === cap && p.quarters === quarters) return key;
-  }
-  return 'custom';
-}
-
-function normalizeConfig(raw = {}) {
-  const rateableValue = Math.round(clampNumber(raw.rateableValue, RV_MIN, RV_MAX, DEFAULT_CONFIG.rateableValue));
-  const propertyType = raw.propertyType === 'nondomestic' ? 'nondomestic' : 'domestic';
-  const govRent = raw.govRent === false ? false : true;
-
-  let concessionCap = Math.round(clampNumber(raw.concessionCap, 0, 50000, DEFAULT_CONFIG.concessionCap));
-  let concessionQuarters = Math.round(clampNumber(raw.concessionQuarters, 0, 4, DEFAULT_CONFIG.concessionQuarters));
-  let concessionPreset = typeof raw.concessionPreset === 'string' ? raw.concessionPreset : '';
-
-  if (Object.hasOwn(CONCESSION_PRESETS, concessionPreset) &&
-      (raw.concessionCap === undefined || raw.concessionQuarters === undefined)) {
-    concessionCap = CONCESSION_PRESETS[concessionPreset].cap;
-    concessionQuarters = CONCESSION_PRESETS[concessionPreset].quarters;
-  } else {
-    concessionPreset = detectPreset(concessionCap, concessionQuarters);
+  function createDefaultRuntimeState() {
+    return { ...DEFAULTS };
   }
 
-  return {
-    schemaVersion: 1,
-    rateableValue,
-    propertyType,
-    govRent,
-    concessionPreset,
-    concessionCap,
-    concessionQuarters
-  };
-}
-
-function evaluateRatesAndRent(rawConfig = {}) {
-  const cfg = normalizeConfig(rawConfig);
-  const rv = cfg.rateableValue;
-  const isDomestic = cfg.propertyType === 'domestic';
-
-  let tier1Rv = 0;
-  let tier2Rv = 0;
-  let tier3Rv = 0;
-  let tier1Rates = 0;
-  let tier2Rates = 0;
-  let tier3Rates = 0;
-  let marginalRate = NONDOMESTIC_RATE;
-
-  if (isDomestic) {
-    tier1Rv = Math.min(rv, TIER1_LIMIT);
-    tier2Rv = Math.min(Math.max(0, rv - TIER1_LIMIT), TIER2_LIMIT - TIER1_LIMIT);
-    tier3Rv = Math.max(0, rv - TIER2_LIMIT);
-    tier1Rates = tier1Rv * TIER1_RATE;
-    tier2Rates = tier2Rv * TIER2_RATE;
-    tier3Rates = tier3Rv * TIER3_RATE;
-    marginalRate = rv > TIER2_LIMIT ? TIER3_RATE : rv > TIER1_LIMIT ? TIER2_RATE : TIER1_RATE;
-  } else {
-    tier1Rv = rv;
-    tier1Rates = rv * NONDOMESTIC_RATE;
-    marginalRate = NONDOMESTIC_RATE;
+  function normalizeOutputVal(v) {
+    if (typeof v === 'bigint') {
+      const n = Number(v);
+      return Number.isSafeInteger(n) ? n : v.toString();
+    }
+    return v;
   }
 
-  const annualGrossRates = tier1Rates + tier2Rates + tier3Rates;
-  const baseQuarterlyRates = annualGrossRates / 4;
+  function evaluate(input, options) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+      return { ok: false, reason: 'invalid-input', errorField: null, errors: [] };
+    }
+    const evalDate = (options && Object.prototype.hasOwnProperty.call(options, 'evaluationDate') && options.evaluationDate !== undefined)
+      ? options.evaluationDate
+      : DEFAULT_EVAL_DATE;
 
-  const annualGovRent = cfg.govRent ? rv * GOV_RENT_RATE : 0;
-  const quarterlyGovRent = annualGovRent / 4;
+    const res = engine.evaluate(input, { evaluationDate: evalDate });
+    if (!res || !res.actionsAllowed) {
+      const firstErr = Array.isArray(res?.errors) && res.errors.length ? res.errors[0] : null;
+      return {
+        ok: false,
+        reason: res?.reason || firstErr?.code || 'validation-error',
+        errorField: res?.errorField || firstErr?.field || (res?.reason === 'invalid-evaluation-date' ? 'evaluationDate' : null),
+        errors: res?.errors || []
+      };
+    }
 
-  const quarters = [];
-  let annualConcession = 0;
-  for (let q = 1; q <= 4; q++) {
-    const concession = q <= cfg.concessionQuarters
-      ? Math.min(baseQuarterlyRates, cfg.concessionCap)
-      : 0;
-    const ratesPayable = baseQuarterlyRates - concession;
-    const govRentPayable = quarterlyGovRent;
-    const totalPayable = ratesPayable + govRentPayable;
-    annualConcession += concession;
-    quarters.push({
-      quarter: q,
-      grossRates: baseQuarterlyRates,
-      concession,
-      ratesPayable,
-      govRentPayable,
-      totalPayable
-    });
+    const out = {
+      ok: true,
+      ruleSetId: res.snapshot.ruleSetId,
+      evaluationDate: res.snapshot.evaluationDate
+    };
+    for (const [k, v] of Object.entries(res.snapshot.outputs || {})) {
+      out[k] = normalizeOutputVal(v);
+    }
+    return out;
   }
 
-  const annualNetRates = annualGrossRates - annualConcession;
-  const annualTotal = annualNetRates + annualGovRent;
-  const monthlyEquivalent = annualTotal / 12;
-  const effectivePct = rv > 0 ? (annualTotal / rv) * 100 : 0;
-  const effectiveRatesPct = rv > 0 ? (annualNetRates / rv) * 100 : 0;
-
-  // Progressive surcharge relative to legacy flat 5% domestic Rates
-  const flat5Gross = rv * NONDOMESTIC_RATE;
-  const flat5Quarterly = flat5Gross / 4;
-  const flat5Concession = Math.min(flat5Quarterly, cfg.concessionCap) * cfg.concessionQuarters;
-  const flat5AnnualTotal = (flat5Gross - flat5Concession) + annualGovRent;
-  const progressiveSurcharge = isDomestic ? Math.max(0, annualTotal - flat5AnnualTotal) : 0;
-  const flat5ReferenceTotal = flat5AnnualTotal;
-
-  const tierKey = !isDomestic ? 'nondomestic'
-    : rv > TIER2_LIMIT ? 'tier3'
-    : rv > TIER1_LIMIT ? 'tier2'
-    : 'tier1';
-
-  return {
-    config: cfg,
-    rv,
-    tierKey,
-    marginalRate,
-    tiers: {
-      tier1: { rv: tier1Rv, rate: TIER1_RATE, rates: tier1Rates },
-      tier2: { rv: tier2Rv, rate: TIER2_RATE, rates: tier2Rates },
-      tier3: { rv: tier3Rv, rate: TIER3_RATE, rates: tier3Rates }
-    },
-    annualGrossRates,
-    annualConcession,
-    annualNetRates,
-    annualGovRent,
-    annualTotal,
-    monthlyEquivalent,
-    effectivePct,
-    effectiveRatesPct,
-    progressiveSurcharge,
-    flat5ReferenceTotal,
-    quarters
-  };
-}
-
-function buildCurve(rawConfig = {}) {
-  const cfg = normalizeConfig(rawConfig);
-  const points = [];
-  for (let rv = CHART_MIN; rv <= CHART_MAX; rv += 25000) {
-    const res = evaluateRatesAndRent({ ...cfg, rateableValue: rv });
-    points.push({
-      rv,
-      total: res.annualTotal,
-      flat5Total: res.flat5ReferenceTotal,
-      netRates: res.annualNetRates,
-      govRent: res.annualGovRent
-    });
+  function evaluateRuntimeWithDrafts(state, drafts, options) {
+    const merged = { ...(state || DEFAULTS), ...(drafts || {}) };
+    return evaluate(merged, options);
   }
-  return { minRv: CHART_MIN, maxRv: CHART_MAX, points };
-}
 
-if (typeof module !== 'undefined') {
-  module.exports = {
-    RV_MIN,
-    RV_MAX,
-    CHART_MIN,
-    CHART_MAX,
-    TIER1_LIMIT,
-    TIER2_LIMIT,
-    TIER1_RATE,
-    TIER2_RATE,
-    TIER3_RATE,
-    NONDOMESTIC_RATE,
-    GOV_RENT_RATE,
-    CONCESSION_PRESETS,
-    DEFAULT_CONFIG,
-    normalizeConfig,
-    evaluateRatesAndRent,
-    buildCurve
-  };
-}
+  function isValidStateV2(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+    for (const k of Object.keys(DEFAULTS)) {
+      if (!Object.prototype.hasOwnProperty.call(raw, k)) return false;
+      if (typeof raw[k] !== 'string' && typeof raw[k] !== 'number') return false;
+    }
+    return evaluate(raw).ok === true;
+  }
+
+  return Object.freeze({
+    LAW_META,
+    STORAGE_KEYS,
+    DEFAULTS,
+    PRESETS,
+    DEFAULT_EVAL_DATE,
+    createDefaultRuntimeState,
+    isValidStateV2,
+    compute: evaluate,
+    computeHkGovRates: evaluate,
+    evaluateRuntimeWithDrafts
+  });
+});

@@ -1,0 +1,64 @@
+{
+  "slug": "hk-gov-rates",
+  "region": "HK",
+  "modelFamily": "M11",
+  "defaultLang": "zh-HK",
+  "themeColor": "#b91c1c",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "HK Rates & Gov Rent Calc",
+  "displayNameZh": "香港差餉與地租試算",
+  "shortName": "HK Rates & Gov Rent",
+  "descriptionEn": "Calculate 2026/27 Hong Kong RVD progressive domestic Rates (5%/8%/12% at HK$550k/HK$800k), non-domestic flat 5%, Q1–Q2 HK$500/qtr rates concession (max HK$1,000/yr), and Cap. 515 3% Government Rent offline.",
+  "langs": ["zh-HK", "zh-TW", "en"],
+  "presets": {
+    "std200k": {
+      "rateableValueHkd": "200000.00",
+      "propertyType": "domestic",
+      "concessionScheme": "budget_2026_27",
+      "govRentApplicable": "yes_3pct"
+    },
+    "low30k": {
+      "rateableValueHkd": "30000.00",
+      "propertyType": "domestic",
+      "concessionScheme": "budget_2026_27",
+      "govRentApplicable": "yes_3pct"
+    },
+    "tier8_700k": {
+      "rateableValueHkd": "700000.00",
+      "propertyType": "domestic",
+      "concessionScheme": "budget_2026_27",
+      "govRentApplicable": "yes_3pct"
+    },
+    "lux1m": {
+      "rateableValueHkd": "1000000.00",
+      "propertyType": "domestic",
+      "concessionScheme": "budget_2026_27",
+      "govRentApplicable": "yes_3pct"
+    }
+  },
+  "directoryNames": {
+    "en": "HK Rates & Gov Rent Calc",
+    "zh-TW": "香港差餉與地租試算",
+    "zh-CN": "香港差饷与地租试算",
+    "ja": "香港 差餉・地租計算",
+    "ko": "홍콩 차향·지조 계산기",
+    "es": "Tasas y renta (Hong Kong)",
+    "pt": "Taxas e renda (Hong Kong)",
+    "fr": "Taxes foncières (Hong Kong)",
+    "de": "Grundsteuer-Rechner (HK)",
+    "it": "Tasse immobiliari (Hong Kong)",
+    "ru": "Налог и рента (Гонконг)",
+    "tr": "Emlak vergisi (Hong Kong)",
+    "ar": "حاسبة ضريبة هونغ كونغ",
+    "hi": "हांगकांग दरें व किराया",
+    "bn": "হংকং রেট ও রেন্ট",
+    "id": "Pajak Properti (Hong Kong)",
+    "vi": "Thuế nhà đất (Hồng Kông)",
+    "th": "คำนวณภาษีที่ดิน (ฮ่องกง)"
+  },
+  "lawScopeZh": "香港差餉物業估價署（RVD）2026/27 年度住宅累進差餉（首 HK$55萬 5%、次 HK$25萬 8%、逾 HK$80萬 12%）、非住宅劃一 5%、2026/27 財政預算案首兩季每季上限 HK$500 差餉寬減（全年最高 HK$1,000）及《地租條例》第 515 章 3% 地租之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "香港 2026/27 差餉累進稅階、首兩季 HK$500 寬減與 3% 地租即時試算、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（全年應繳總額、淨差餉、地租 3%）與完整每季明細",
+  "phoneReasonZh": "行動裝置快速試算 2026/27 香港差餉累進級距、寬減省額與每季徵收通知書金額",
+  "desktopReasonZh": "桌面瀏覽器核對 RVD 2026/27 累進差餉分級、每季寬減、3% 地租與 A4 列印存檔"
+}

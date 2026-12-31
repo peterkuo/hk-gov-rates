@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "hk-gov-rates",
+  "defaultLang": "zh-HK",
+  "accent": "#b91c1c",
+  "accentSoft": "#fef2f2",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "1caf26a8ce50a337ac52ebc7ded8ec177e8e4ce98c7bc1ba39798c4e3d06fcb9",
+    "site.js": "72876340c5f8e6fc7cc8a29164da2f83ee4ef1eafc09820ec5c035648eaf5799",
+    "download.js": "436f853c6c20029c0ff7b93d79bb322d8821338237b3287e2fb48c7edfecf7fc",
+    "style.css": "5a6c8a1730b69ee704306ce666df4b452930e2cb09b3f3e3f8326e9b115a6dbf"
+  }
+}

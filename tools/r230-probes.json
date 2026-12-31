@@ -1,0 +1,207 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": 0,
+    "grouped": [
+      "200,000.00",
+      null
+    ],
+    "min": "0",
+    "max": "5000000000",
+    "extra": [
+      [
+        "0",
+        0
+      ],
+      [
+        "0.00",
+        0
+      ],
+      [
+        "200000.00",
+        20000000
+      ],
+      [
+        "550000.00",
+        55000000
+      ],
+      [
+        "-1.00",
+        null
+      ],
+      [
+        "200000.123",
+        null
+      ]
+    ],
+    "basis": "HK-RVD-RV: Strict non-negative HKD Rateable Value parser (0.00..50000000.00, 2 decimal places / cents, ungrouped, unsigned)"
+  },
+  "fields": {
+    "rateableValueField": {
+      "field": "rateableValueHkd",
+      "outputId": "annualGrossRatesHkd",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "200000.00",
+        1000000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "50000000.01",
+          null
+        ],
+        [
+          "200,000.00",
+          null
+        ],
+        [
+          "200000.123",
+          null
+        ]
+      ],
+      "basis": "Rateable Value in HKD (0.00..50000000.00, ungrouped, <=2dp)"
+    },
+    "propertyTypeField": {
+      "field": "propertyType",
+      "outputId": "marginalRatePct",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "nondomestic",
+        5
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "commercial",
+          null
+        ],
+        [
+          "industrial",
+          null
+        ]
+      ],
+      "basis": "Property type enum (domestic / nondomestic)"
+    },
+    "concessionSchemeField": {
+      "field": "concessionScheme",
+      "outputId": "totalConcessionHkd",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "budget_2025_26",
+        50000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "budget_2024_25",
+          null
+        ],
+        [
+          "custom",
+          null
+        ]
+      ],
+      "basis": "Concession scheme enum (budget_2026_27 / budget_2025_26 / none)"
+    },
+    "govRentField": {
+      "field": "govRentApplicable",
+      "outputId": "annualGovRentHkd",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "no_exempt",
+        0
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "exempt",
+          null
+        ],
+        [
+          "5pct",
+          null
+        ]
+      ],
+      "basis": "Government Rent applicability enum (yes_3pct / no_exempt)"
+    }
+  },
+  "boundaries": {
+    "concessionCap40kCliff": {
+      "field": "rateableValueHkd",
+      "outputId": "totalConcessionHkd",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "39999.00",
+        99998
+      ],
+      "at": [
+        "40000.00",
+        100000
+      ],
+      "after": [
+        "40001.00",
+        100000
+      ],
+      "basis": "2026/27 Q1+Q2 HK$500/qtr cap cliff: RV 39,999 yields qtr gross HK$499.99 (total conc HK$999.98); RV >= 40,000 caps at HK$500.00 x 2 = HK$1,000.00"
+    },
+    "tier1_550kCliff": {
+      "field": "rateableValueHkd",
+      "outputId": "marginalRatePct",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "549999.99",
+        5
+      ],
+      "at": [
+        "550000.00",
+        5
+      ],
+      "after": [
+        "550000.01",
+        8
+      ],
+      "basis": "RVD Progressive Domestic Rates Tier 1 ceiling: <= HK$550,000.00 is 5%; > HK$550,000.00 enters 8% band"
+    },
+    "tier2_800kCliff": {
+      "field": "rateableValueHkd",
+      "outputId": "marginalRatePct",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "799999.99",
+        8
+      ],
+      "at": [
+        "800000.00",
+        8
+      ],
+      "after": [
+        "800000.01",
+        12
+      ],
+      "basis": "RVD Progressive Domestic Rates Tier 2 ceiling: <= HK$800,000.00 is 8%; > HK$800,000.00 enters 12% top band"
+    }
+  }
+}

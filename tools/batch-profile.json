@@ -1,0 +1,64 @@
+{
+  "version": "1.1.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "HK-RVD-RV: Strict non-negative HKD Rateable Value parser (0.00..50000000.00, 2 decimal places / cents, ungrouped, unsigned)",
+      "regional": true
+    },
+    "rateableValueField": {
+      "kind": "field",
+      "basis": "Rateable Value in HKD (0.00..50000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "propertyTypeField": {
+      "kind": "field",
+      "basis": "Property type enum (domestic / nondomestic)",
+      "regional": true
+    },
+    "concessionSchemeField": {
+      "kind": "field",
+      "basis": "Concession scheme enum (budget_2026_27 / budget_2025_26 / none)",
+      "regional": true
+    },
+    "govRentField": {
+      "kind": "field",
+      "basis": "Government Rent applicability enum (yes_3pct / no_exempt)",
+      "regional": true
+    },
+    "concessionCap40kCliff": {
+      "kind": "boundary",
+      "basis": "2026/27 Q1+Q2 HK$500/qtr cap cliff: RV 39,999 yields qtr gross HK$499.99 (total conc HK$999.98); RV >= 40,000 caps at HK$500.00 x 2 = HK$1,000.00",
+      "regional": true
+    },
+    "tier1_550kCliff": {
+      "kind": "boundary",
+      "basis": "RVD Progressive Domestic Rates Tier 1 ceiling: <= HK$550,000.00 is 5%; > HK$550,000.00 enters 8% band",
+      "regional": true
+    },
+    "tier2_800kCliff": {
+      "kind": "boundary",
+      "basis": "RVD Progressive Domestic Rates Tier 2 ceiling: <= HK$800,000.00 is 8%; > HK$800,000.00 enters 12% top band",
+      "regional": true
+    }
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "appId": "hk-gov-rates",
+  "defaultEvaluationDate": "2026-06-01",
+  "defaults": {
+    "rateableValueHkd": "200000.00",
+    "propertyType": "domestic",
+    "concessionScheme": "budget_2026_27",
+    "govRentApplicable": "yes_3pct"
+  },
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "200,000.00",
+        null
+      ],
+      "min": "0",
+      "max": "5000000000",
+      "extra": [
+        ["0", 0],
+        ["0.00", 0],
+        ["200000.00", 20000000],
+        ["550000.00", 55000000],
+        ["-1.00", null],
+        ["200000.123", null]
+      ],
+      "basis": "HK-RVD-RV: Strict non-negative HKD Rateable Value parser (0.00..50000000.00, 2 decimal places / cents, ungrouped, unsigned)"
+    },
+    "fields": {
+      "rateableValueField": {
+        "field": "rateableValueHkd",
+        "outputId": "annualGrossRatesHkd",
+        "evaluationDate": "2026-06-01",
+        "valid": ["200000.00", 1000000],
+        "cases": [["", null], ["-1.00", null], ["50000000.01", null], ["200,000.00", null], ["200000.123", null]],
+        "basis": "Rateable Value in HKD (0.00..50000000.00, ungrouped, <=2dp)"
+      },
+      "propertyTypeField": {
+        "field": "propertyType",
+        "outputId": "marginalRatePct",
+        "evaluationDate": "2026-06-01",
+        "valid": ["nondomestic", 5],
+        "cases": [["", null], ["commercial", null], ["industrial", null]],
+        "basis": "Property type enum (domestic / nondomestic)"
+      },
+      "concessionSchemeField": {
+        "field": "concessionScheme",
+        "outputId": "totalConcessionHkd",
+        "evaluationDate": "2026-06-01",
+        "valid": ["budget_2025_26", 50000],
+        "cases": [["", null], ["budget_2024_25", null], ["custom", null]],
+        "basis": "Concession scheme enum (budget_2026_27 / budget_2025_26 / none)"
+      },
+      "govRentField": {
+        "field": "govRentApplicable",
+        "outputId": "annualGovRentHkd",
+        "evaluationDate": "2026-06-01",
+        "valid": ["no_exempt", 0],
+        "cases": [["", null], ["exempt", null], ["5pct", null]],
+        "basis": "Government Rent applicability enum (yes_3pct / no_exempt)"
+      }
+    },
+    "boundaries": {
+      "concessionCap40kCliff": {
+        "field": "rateableValueHkd",
+        "outputId": "totalConcessionHkd",
+        "evaluationDate": "2026-06-01",
+        "before": ["39999.00", 99998],
+        "at": ["40000.00", 100000],
+        "after": ["40001.00", 100000],
+        "basis": "2026/27 Q1+Q2 HK$500/qtr cap cliff: RV 39,999 yields qtr gross HK$499.99 (total conc HK$999.98); RV >= 40,000 caps at HK$500.00 x 2 = HK$1,000.00"
+      },
+      "tier1_550kCliff": {
+        "field": "rateableValueHkd",
+        "outputId": "marginalRatePct",
+        "evaluationDate": "2026-06-01",
+        "before": ["549999.99", 5],
+        "at": ["550000.00", 5],
+        "after": ["550000.01", 8],
+        "basis": "RVD Progressive Domestic Rates Tier 1 ceiling: <= HK$550,000.00 is 5%; > HK$550,000.00 enters 8% band"
+      },
+      "tier2_800kCliff": {
+        "field": "rateableValueHkd",
+        "outputId": "marginalRatePct",
+        "evaluationDate": "2026-06-01",
+        "before": ["799999.99", 8],
+        "at": ["800000.00", 8],
+        "after": ["800000.01", 12],
+        "basis": "RVD Progressive Domestic Rates Tier 2 ceiling: <= HK$800,000.00 is 8%; > HK$800,000.00 enters 12% top band"
+      }
+    }
+  },
+  "cases": [
+    ["O01", "LAW-SPEC Case 1: Standard domestic RV HK$200,000 (2026/27 2Q conc + 3% Gov Rent)", {}, {"tier1RatesHkd": 1000000, "tier2RatesHkd": 0, "tier3RatesHkd": 0, "annualGrossRatesHkd": 1000000, "quarterlyGrossRatesHkd": 250000, "q1ConcessionHkd": 50000, "q2ConcessionHkd": 50000, "totalConcessionHkd": 100000, "annualNetRatesHkd": 900000, "annualGovRentHkd": 600000, "quarterlyGovRentHkd": 150000, "annualTotalPayableHkd": 1500000, "q1TotalPayableHkd": 350000, "q2TotalPayableHkd": 350000, "q3q4TotalPayableHkd": 400000, "monthlyEquivalentHkd": 125000, "progressiveSurchargeHkd": 0, "marginalRatePct": 5, "effectiveRatesBps": 450, "effectiveTotalBps": 750}, "200k*5%=10,000; qtr=2,500; 2Q conc=1,000; net rates=9,000; Gov Rent 3%=6,000; total=15,000"],
+    ["O02", "LAW-SPEC Case 2: Low RV HK$30,000 (qtr HK$375 < HK$500 cap -> conc HK$750)", {"rateableValueHkd": "30000.00"}, {"annualGrossRatesHkd": 150000, "quarterlyGrossRatesHkd": 37500, "q1ConcessionHkd": 37500, "q2ConcessionHkd": 37500, "totalConcessionHkd": 75000, "annualNetRatesHkd": 75000, "annualGovRentHkd": 90000, "quarterlyGovRentHkd": 22500, "annualTotalPayableHkd": 165000, "q1TotalPayableHkd": 22500, "q2TotalPayableHkd": 22500, "q3q4TotalPayableHkd": 60000}, "30k*5%=1,500; qtr=375<500 -> conc 375*2=750; net rates=750; Gov Rent=900 (no conc); Q1/Q2=225"],
+    ["O03", "LAW-SPEC Case 3: Exact 5% ceiling RV HK$550,000 (2026/27 + 3% Gov Rent)", {"rateableValueHkd": "550000.00"}, {"tier1RatesHkd": 2750000, "tier2RatesHkd": 0, "tier3RatesHkd": 0, "annualGrossRatesHkd": 2750000, "quarterlyGrossRatesHkd": 687500, "totalConcessionHkd": 100000, "annualNetRatesHkd": 2650000, "annualGovRentHkd": 1650000, "annualTotalPayableHkd": 4300000, "progressiveSurchargeHkd": 0, "marginalRatePct": 5}, "550k*5%=27,500; qtr=6,875; conc=1,000; net rates=26,500; Gov Rent=16,500; total=43,000"],
+    ["O04", "LAW-SPEC Case 4: Progressive 8% band RV HK$700,000 (no Gov Rent)", {"rateableValueHkd": "700000.00", "govRentApplicable": "no_exempt"}, {"tier1RatesHkd": 2750000, "tier2RatesHkd": 1200000, "tier3RatesHkd": 0, "annualGrossRatesHkd": 3950000, "quarterlyGrossRatesHkd": 987500, "totalConcessionHkd": 100000, "annualNetRatesHkd": 3850000, "annualGovRentHkd": 0, "annualTotalPayableHkd": 3850000, "progressiveSurchargeHkd": 450000, "marginalRatePct": 8}, "550k*5%=27,500 + 150k*8%=12,000 = 39,500; conc=1,000; net=38,500; surcharge vs 35k=4,500"],
+    ["O05", "LAW-SPEC Case 5: Luxury 12% band RV HK$1,000,000 (no Gov Rent)", {"rateableValueHkd": "1000000.00", "govRentApplicable": "no_exempt"}, {"tier1RatesHkd": 2750000, "tier2RatesHkd": 2000000, "tier3RatesHkd": 2400000, "annualGrossRatesHkd": 7150000, "quarterlyGrossRatesHkd": 1787500, "totalConcessionHkd": 100000, "annualNetRatesHkd": 7050000, "annualGovRentHkd": 0, "annualTotalPayableHkd": 7050000, "progressiveSurchargeHkd": 2150000, "marginalRatePct": 12}, "27,500 + 20,000 + 24,000 = 71,500; conc=1,000; net=70,500; surcharge vs 50k=21,500"],
+    ["O06", "Zero RV HK$0.00 (safe zero-division check)", {"rateableValueHkd": "0.00"}, {"annualGrossRatesHkd": 0, "quarterlyGrossRatesHkd": 0, "totalConcessionHkd": 0, "annualNetRatesHkd": 0, "annualGovRentHkd": 0, "annualTotalPayableHkd": 0, "monthlyEquivalentHkd": 0, "progressiveSurchargeHkd": 0, "marginalRatePct": 5, "effectiveRatesBps": 0, "effectiveTotalBps": 0}, "RV=0 yields 0 across all money & bps outputs without division by zero"],
+    ["O07", "Very low RV HK$10,000 (qtr HK$125 fully offset in Q1 & Q2)", {"rateableValueHkd": "10000.00"}, {"annualGrossRatesHkd": 50000, "quarterlyGrossRatesHkd": 12500, "totalConcessionHkd": 25000, "annualNetRatesHkd": 25000, "annualGovRentHkd": 30000, "annualTotalPayableHkd": 55000, "q1TotalPayableHkd": 7500, "q3q4TotalPayableHkd": 20000}, "10k*5%=500; qtr=125; conc=250; net rates=250; Gov Rent=300 (75/qtr); total=550"],
+    ["O08", "Concession cap cliff BEFORE: RV HK$39,999.00", {"rateableValueHkd": "39999.00"}, {"annualGrossRatesHkd": 199995, "quarterlyGrossRatesHkd": 49999, "q1ConcessionHkd": 49999, "q2ConcessionHkd": 49999, "totalConcessionHkd": 99998, "annualNetRatesHkd": 99997}, "39,999*5%=1,999.95; qtr=499.9875->499.99; conc=999.98; net=999.97"],
+    ["O09", "Concession cap cliff AT: RV HK$40,000.00 (exact HK$500/qtr)", {"rateableValueHkd": "40000.00"}, {"annualGrossRatesHkd": 200000, "quarterlyGrossRatesHkd": 50000, "q1ConcessionHkd": 50000, "q2ConcessionHkd": 50000, "totalConcessionHkd": 100000, "annualNetRatesHkd": 100000, "annualGovRentHkd": 120000, "annualTotalPayableHkd": 220000, "q1TotalPayableHkd": 30000, "q2TotalPayableHkd": 30000, "q3q4TotalPayableHkd": 80000}, "40k*5%=2,000; qtr=500 exact; conc=1,000; net=1,000; Gov Rent=1,200; total=2,200"],
+    ["O10", "Concession cap cliff AFTER: RV HK$40,001.00 (capped at HK$500/qtr)", {"rateableValueHkd": "40001.00"}, {"annualGrossRatesHkd": 200005, "quarterlyGrossRatesHkd": 50001, "totalConcessionHkd": 100000, "annualNetRatesHkd": 100005}, "40,001*5%=2,000.05; qtr=500.0125->500.01; conc capped at 1,000.00; net=1,000.05"],
+    ["O11", "Domestic RV HK$100,000 (standard small flat)", {"rateableValueHkd": "100000.00"}, {"annualGrossRatesHkd": 500000, "quarterlyGrossRatesHkd": 125000, "totalConcessionHkd": 100000, "annualNetRatesHkd": 400000, "annualGovRentHkd": 300000, "annualTotalPayableHkd": 700000, "q1TotalPayableHkd": 150000, "q3q4TotalPayableHkd": 200000}, "100k*5%=5,000; conc=1,000; net=4,000; Gov Rent=3,000; total=7,000"],
+    ["O12", "Domestic RV HK$180,000 (classic sample flat)", {"rateableValueHkd": "180000.00"}, {"annualGrossRatesHkd": 900000, "quarterlyGrossRatesHkd": 225000, "totalConcessionHkd": 100000, "annualNetRatesHkd": 800000, "annualGovRentHkd": 540000, "annualTotalPayableHkd": 1340000, "q1TotalPayableHkd": 310000, "q2TotalPayableHkd": 310000, "q3q4TotalPayableHkd": 360000}, "180k*5%=9,000; conc=1,000; net=8,000; Gov Rent=5,400; total=13,400"],
+    ["O13", "Domestic RV HK$360,000 (mid-market 3-bed)", {"rateableValueHkd": "360000.00"}, {"annualGrossRatesHkd": 1800000, "quarterlyGrossRatesHkd": 450000, "totalConcessionHkd": 100000, "annualNetRatesHkd": 1700000, "annualGovRentHkd": 1080000, "annualTotalPayableHkd": 2780000}, "360k*5%=18,000; conc=1,000; net=17,000; Gov Rent=10,800; total=27,800"],
+    ["O14", "Tier 1 boundary BEFORE: RV HK$549,999.99 (still 5%)", {"rateableValueHkd": "549999.99", "govRentApplicable": "no_exempt"}, {"tier1RatesHkd": 2750000, "tier2RatesHkd": 0, "progressiveSurchargeHkd": 0, "marginalRatePct": 5}, "54999999*5/100=2749999.95->2750000; marginalRatePct=5; surcharge=0"],
+    ["O15", "Tier 1 boundary AFTER: RV HK$550,000.01 (enters 8% marginal band)", {"rateableValueHkd": "550000.01", "govRentApplicable": "no_exempt"}, {"tier1RatesHkd": 2750000, "tier2RatesHkd": 0, "marginalRatePct": 8}, "550,000.01 > 550,000 enters 8% band; 1 cent * 8% = 0.08c -> 0c"],
+    ["O16", "Tier 1 + HK$100: RV HK$550,100.00 (HK$8 in 8% band, HK$3 surcharge)", {"rateableValueHkd": "550100.00", "govRentApplicable": "no_exempt"}, {"tier1RatesHkd": 2750000, "tier2RatesHkd": 800, "annualGrossRatesHkd": 2750800, "progressiveSurchargeHkd": 300, "marginalRatePct": 8}, "100*8%=8 vs 100*5%=5 -> surcharge HK$3.00"],
+    ["O17", "Domestic RV HK$600,000 (8% band + 3% Gov Rent)", {"rateableValueHkd": "600000.00"}, {"tier1RatesHkd": 2750000, "tier2RatesHkd": 400000, "tier3RatesHkd": 0, "annualGrossRatesHkd": 3150000, "quarterlyGrossRatesHkd": 787500, "totalConcessionHkd": 100000, "annualNetRatesHkd": 3050000, "annualGovRentHkd": 1800000, "annualTotalPayableHkd": 4850000, "progressiveSurchargeHkd": 150000, "marginalRatePct": 8}, "27,500 + 50k*8%(4,000) = 31,500; net=30,500; Gov Rent=18,000; total=48,500; surcharge=1,500"],
+    ["O18", "Domestic RV HK$700,000 with 3% Gov Rent", {"rateableValueHkd": "700000.00"}, {"annualGrossRatesHkd": 3950000, "annualNetRatesHkd": 3850000, "annualGovRentHkd": 2100000, "annualTotalPayableHkd": 5950000, "progressiveSurchargeHkd": 450000, "marginalRatePct": 8}, "39,500 - 1,000 + 21,000 = 59,500"],
+    ["O19", "Tier 2 boundary BEFORE: RV HK$799,999.99 (still 8%)", {"rateableValueHkd": "799999.99", "govRentApplicable": "no_exempt"}, {"tier1RatesHkd": 2750000, "tier2RatesHkd": 2000000, "tier3RatesHkd": 0, "marginalRatePct": 8}, "24999999*8/100=1999999.92->2000000; marginalRatePct=8"],
+    ["O20", "Tier 2 exact ceiling: RV HK$800,000.00 (still 8%, gross HK$47,500)", {"rateableValueHkd": "800000.00"}, {"tier1RatesHkd": 2750000, "tier2RatesHkd": 2000000, "tier3RatesHkd": 0, "annualGrossRatesHkd": 4750000, "quarterlyGrossRatesHkd": 1187500, "totalConcessionHkd": 100000, "annualNetRatesHkd": 4650000, "annualGovRentHkd": 2400000, "annualTotalPayableHkd": 7050000, "progressiveSurchargeHkd": 750000, "marginalRatePct": 8}, "27,500 + 20,000 = 47,500; net=46,500; Gov Rent=24,000; total=70,500; surcharge vs 40k=7,500"],
+    ["O21", "Tier 2 boundary AFTER: RV HK$800,000.01 (enters 12% top band)", {"rateableValueHkd": "800000.01", "govRentApplicable": "no_exempt"}, {"tier1RatesHkd": 2750000, "tier2RatesHkd": 2000000, "tier3RatesHkd": 0, "marginalRatePct": 12}, "800,000.01 > 800,000 enters 12% band"],
+    ["O22", "Domestic RV HK$960,000 (12% band + 3% Gov Rent)", {"rateableValueHkd": "960000.00"}, {"tier1RatesHkd": 2750000, "tier2RatesHkd": 2000000, "tier3RatesHkd": 1920000, "annualGrossRatesHkd": 6670000, "quarterlyGrossRatesHkd": 1667500, "totalConcessionHkd": 100000, "annualNetRatesHkd": 6570000, "annualGovRentHkd": 2880000, "annualTotalPayableHkd": 9450000, "progressiveSurchargeHkd": 1870000, "marginalRatePct": 12}, "27,500 + 20,000 + 160k*12%(19,200) = 66,700; net=65,700; Gov Rent=28,800; total=94,500; surcharge vs 48k=18,700"],
+    ["O23", "Domestic RV HK$1,000,000 with 3% Gov Rent", {"rateableValueHkd": "1000000.00"}, {"annualGrossRatesHkd": 7150000, "annualNetRatesHkd": 7050000, "annualGovRentHkd": 3000000, "annualTotalPayableHkd": 10050000, "q1TotalPayableHkd": 2487500, "q2TotalPayableHkd": 2487500, "q3q4TotalPayableHkd": 2537500, "progressiveSurchargeHkd": 2150000, "marginalRatePct": 12}, "70,500 + 30,000 = 100,500; Q1/Q2=17,375+7,500=24,875; Q3/Q4=17,875+7,500=25,375"],
+    ["O24", "Luxury house RV HK$2,500,000 (12% band + 3% Gov Rent)", {"rateableValueHkd": "2500000.00"}, {"tier1RatesHkd": 2750000, "tier2RatesHkd": 2000000, "tier3RatesHkd": 20400000, "annualGrossRatesHkd": 25150000, "totalConcessionHkd": 100000, "annualNetRatesHkd": 25050000, "annualGovRentHkd": 7500000, "annualTotalPayableHkd": 32550000, "progressiveSurchargeHkd": 12650000, "marginalRatePct": 12}, "27.5k + 20k + 1.7M*12%(204k) = 251,500; net=250,500; Gov Rent=75,000; total=325,500; surcharge vs 125k=126,500"],
+    ["O25", "Ultra-luxury RV HK$10,000,000 (no Gov Rent)", {"rateableValueHkd": "10000000.00", "govRentApplicable": "no_exempt"}, {"tier1RatesHkd": 2750000, "tier2RatesHkd": 2000000, "tier3RatesHkd": 110400000, "annualGrossRatesHkd": 115150000, "totalConcessionHkd": 100000, "annualNetRatesHkd": 115050000, "annualTotalPayableHkd": 115050000, "progressiveSurchargeHkd": 65150000, "marginalRatePct": 12}, "27.5k + 20k + 9.2M*12%(1,104k) = 1,151,500; net=1,150,500; surcharge vs 500k=651,500"],
+    ["O26", "Non-domestic flat 5% RV HK$200,000 (2026/27 2Q conc + 3% Gov Rent)", {"propertyType": "nondomestic"}, {"tier1RatesHkd": 1000000, "tier2RatesHkd": 0, "tier3RatesHkd": 0, "annualGrossRatesHkd": 1000000, "totalConcessionHkd": 100000, "annualNetRatesHkd": 900000, "annualGovRentHkd": 600000, "annualTotalPayableHkd": 1500000, "progressiveSurchargeHkd": 0, "marginalRatePct": 5}, "Non-domestic flat 5% of 200k=10,000; conc=1,000; net=9,000; Gov Rent=6,000"],
+    ["O27", "Non-domestic flat 5% RV HK$1,000,000 (NO progressive surcharge!)", {"rateableValueHkd": "1000000.00", "propertyType": "nondomestic"}, {"tier1RatesHkd": 5000000, "tier2RatesHkd": 0, "tier3RatesHkd": 0, "annualGrossRatesHkd": 5000000, "quarterlyGrossRatesHkd": 1250000, "totalConcessionHkd": 100000, "annualNetRatesHkd": 4900000, "annualGovRentHkd": 3000000, "annualTotalPayableHkd": 7900000, "progressiveSurchargeHkd": 0, "marginalRatePct": 5}, "Non-domestic stays flat 5% even above HK$800k: 50,000 - 1,000 + 30,000 = 79,000"],
+    ["O28", "Non-domestic low RV HK$30,000 (2026/27 conc capped by quarterly gross)", {"rateableValueHkd": "30000.00", "propertyType": "nondomestic", "govRentApplicable": "no_exempt"}, {"annualGrossRatesHkd": 150000, "quarterlyGrossRatesHkd": 37500, "totalConcessionHkd": 75000, "annualNetRatesHkd": 75000, "annualTotalPayableHkd": 75000}, "Non-domestic 30k*5%=1,500; qtr=375; 2Q conc=750; net=750"],
+    ["O29", "2025/26 comparison: RV HK$200,000 (1Q x HK$500 = HK$500 conc only)", {"concessionScheme": "budget_2025_26"}, {"annualGrossRatesHkd": 1000000, "q1ConcessionHkd": 50000, "q2ConcessionHkd": 0, "totalConcessionHkd": 50000, "annualNetRatesHkd": 950000, "annualGovRentHkd": 600000, "annualTotalPayableHkd": 1550000, "q1TotalPayableHkd": 350000, "q2TotalPayableHkd": 400000, "q3q4TotalPayableHkd": 400000}, "2025/26 had 1Q HK$500 only: Q1=3,500, Q2/Q3/Q4=4,000; total=15,500 (HK$500 higher than 2026/27)"],
+    ["O30", "No concession scheme: RV HK$200,000 (0Q conc, all 4 quarters equal)", {"concessionScheme": "none"}, {"annualGrossRatesHkd": 1000000, "q1ConcessionHkd": 0, "q2ConcessionHkd": 0, "totalConcessionHkd": 0, "annualNetRatesHkd": 1000000, "annualGovRentHkd": 600000, "annualTotalPayableHkd": 1600000, "q1TotalPayableHkd": 400000, "q2TotalPayableHkd": 400000, "q3q4TotalPayableHkd": 400000}, "No concession: 10,000 + 6,000 = 16,000; 4,000 per quarter"],
+    ["O31", "No concession + Exempt Gov Rent: RV HK$1,000,000", {"rateableValueHkd": "1000000.00", "concessionScheme": "none", "govRentApplicable": "no_exempt"}, {"annualGrossRatesHkd": 7150000, "totalConcessionHkd": 0, "annualNetRatesHkd": 7150000, "annualGovRentHkd": 0, "annualTotalPayableHkd": 7150000, "q1TotalPayableHkd": 1787500, "q3q4TotalPayableHkd": 1787500}, "Gross 71,500, no conc, no Gov Rent -> 71,500 (17,875/qtr)"],
+    ["O32", "HALF_UP rounding check 1: RV HK$123,456.78 (5% band + 3% Gov Rent)", {"rateableValueHkd": "123456.78"}, {"tier1RatesHkd": 617284, "annualGrossRatesHkd": 617284, "quarterlyGrossRatesHkd": 154321, "totalConcessionHkd": 100000, "annualNetRatesHkd": 517284, "annualGovRentHkd": 370370, "quarterlyGovRentHkd": 92593, "annualTotalPayableHkd": 887654}, "12345678*5/100=617283.9->617284; GovRent=370370.34->370370; qtrGovRent=92592.5->92593; total=887654"],
+    ["O33", "HALF_UP rounding check 2: RV HK$550,123.45 (8% band + 3% Gov Rent)", {"rateableValueHkd": "550123.45"}, {"tier1RatesHkd": 2750000, "tier2RatesHkd": 988, "annualGrossRatesHkd": 2750988, "quarterlyGrossRatesHkd": 687747, "annualNetRatesHkd": 2650988, "annualGovRentHkd": 1650370, "annualTotalPayableHkd": 4301358, "progressiveSurchargeHkd": 371}, "b2=12345*8/100=987.6->988; gross=2750988; flat5=2750617.25->2750617; surcharge=371; GovRent=1650370"],
+    ["O34", "HALF_UP rounding check 3: RV HK$800,333.33 (12% band, no Gov Rent)", {"rateableValueHkd": "800333.33", "govRentApplicable": "no_exempt"}, {"tier1RatesHkd": 2750000, "tier2RatesHkd": 2000000, "tier3RatesHkd": 4000, "annualGrossRatesHkd": 4754000, "quarterlyGrossRatesHkd": 1188500, "annualNetRatesHkd": 4654000, "annualGovRentHkd": 0, "annualTotalPayableHkd": 4654000, "progressiveSurchargeHkd": 752333, "marginalRatePct": 12}, "b3=33333*12/100=3999.96->4000; gross=4754000; flat5=4001666.65->4001667; surcharge=752333"]
+  ]
+}

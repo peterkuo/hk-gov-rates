@@ -1,22 +1,29 @@
 {
   "name": "HK Rates & Gov Rent Calc",
-  "short_name": "HK Rates",
-  "lang": "en",
-  "start_url": "./",
+  "short_name": "HK Rates & Gov Rent",
+  "description": "Calculate 2026/27 Hong Kong RVD progressive domestic Rates (5%/8%/12% at HK$550k/HK$800k), non-domestic flat 5%, Q1–Q2 HK$500/qtr rates concession (max HK$1,000/yr), and Cap. 515 3% Government Rent offline.",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f3ec",
-  "theme_color": "#f5f3ec",
+  "background_color": "#f7f7f4",
+  "theme_color": "#b91c1c",
   "icons": [
+    {
+      "src": "./icons/app-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
     {
       "src": "./icons/app-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "./icons/app-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
